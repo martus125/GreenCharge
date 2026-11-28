@@ -8,8 +8,8 @@ export const pool = new Pool({
   connectionTimeoutMillis: 10000,
 });
 
-pool.on('error', (error) => {
-  console.error('Unexpected database error:', error.message);
+pool.on('error', () => {
+  console.error('Unexpected database connection error.');
 });
 
 export async function checkDatabaseConnection(): Promise<void> {

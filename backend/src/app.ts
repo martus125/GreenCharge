@@ -1,19 +1,48 @@
 import express from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
 
 import { env } from './config/env.js';
+
 import healthRoutes from './routes/health.routes.js';
 
+import { errorMiddleware } from './middleware/error.middleware.js';
+
+import { notFoundMiddleware } from './middleware/not-found.middleware.js';
+
+import { apiRateLimiter } from './middleware/rate-limit.middleware.js';
+
 const app = express();
+
+// Security configuration
+app.disable('x-powered-by');
+
+app.use(helmet());
 
 app.use(
   cors({
     origin: env.frontendUrl,
+    methods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
   }),
 );
 
-app.use(express.json());
+// Request processing
+app.use('/api', apiRateLimiter);
 
+app.use(
+  express.json({
+    limit: '16kb',
+  }),
+);
+
+// Infrastructure routes
 app.use('/api/health', healthRoutes);
+
+// Versioned business API routes will be registered here.
+
+// Error handling
+app.use(notFoundMiddleware);
+app.use(errorMiddleware);
 
 export default app;
