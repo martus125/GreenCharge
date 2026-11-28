@@ -7,5 +7,7 @@ export const env = {
   nodeEnv: process.env.NODE_ENV ?? 'development',
   frontendUrl: process.env.FRONTEND_URL ?? 'http://localhost:5173',
   carbonIntensityApiUrl:
-    process.env.CARBON_INTENSITY_API_URL ?? 'https://api.carbonintensity.org.uk',
+    process.env.CARBON_INTENSITY_API_URL ??
+    'https://api.carbonintensity.org.uk',
+  databaseUrl: process.env.DATABASE_URL ?? '',
 };
