@@ -2,6 +2,8 @@ import {
   insertReservation,
   findReservationsByUserId,
   findReservationByIdAndUserId,
+  findActiveBookingsByChargerId,
+  cancelReservationByIdAndUserId,
 } from '../repositories/reservation.repository.js';
 
 import { getChargerById } from './charger.service.js';
@@ -17,6 +19,8 @@ import type {
   CreateReservationInput,
   Reservation,
   ReservationRow,
+  ReservationBooking,
+  ReservationBookingRow,
 } from '../types/reservation.types.js';
 
 function mapReservation(row: ReservationRow): Reservation {
@@ -94,4 +98,46 @@ export async function getUserReservationById(
   }
 
   return mapReservation(reservation);
+}
+function mapReservationBooking(row: ReservationBookingRow): ReservationBooking {
+  return {
+    chargerId: row.charger_id,
+    startTime: row.start_time.toISOString(),
+    endTime: row.end_time.toISOString(),
+    isOwnReservation: row.is_own_reservation,
+  };
+}
+
+export async function getChargerReservations(
+  chargerId: number,
+  userId: string,
+): Promise<ReservationBooking[]> {
+  await getChargerById(chargerId);
+
+  const reservations = await findActiveBookingsByChargerId(chargerId, userId);
+
+  return reservations.map(mapReservationBooking);
+}
+export async function cancelUserReservation(userId: string, reservationId: string): Promise<void> {
+  const cancelled = await cancelReservationByIdAndUserId(reservationId, userId);
+
+  if (cancelled) {
+    return;
+  }
+
+  const reservation = await findReservationByIdAndUserId(reservationId, userId);
+
+  if (!reservation) {
+    throw new AppError(
+      404,
+      ERROR_CODES.RESERVATION_NOT_FOUND,
+      'The requested reservation was not found.',
+    );
+  }
+
+  if (reservation.status === 'cancelled') {
+    return;
+  }
+
+  throw new AppError(500, ERROR_CODES.INTERNAL_SERVER_ERROR, 'An unexpected error occurred.');
 }

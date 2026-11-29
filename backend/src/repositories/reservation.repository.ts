@@ -1,6 +1,10 @@
 import { pool } from '../config/database.js';
 
-import type { InsertReservationInput, ReservationRow } from '../types/reservation.types.js';
+import type {
+  InsertReservationInput,
+  ReservationRow,
+  ReservationBookingRow,
+} from '../types/reservation.types.js';
 
 export async function insertReservation(input: InsertReservationInput): Promise<ReservationRow> {
   const result = await pool.query<ReservationRow>(
@@ -95,4 +99,46 @@ export async function findReservationByIdAndUserId(
   );
 
   return result.rows[0] ?? null;
+}
+export async function findActiveBookingsByChargerId(
+  chargerId: number,
+  userId: string,
+): Promise<ReservationBookingRow[]> {
+  const result = await pool.query<ReservationBookingRow>(
+    `
+      SELECT
+        charger_id,
+        start_time,
+        end_time,
+        (user_id = $2::uuid) AS is_own_reservation
+      FROM reservations
+      WHERE charger_id = $1
+        AND status = 'active'
+        AND end_time > NOW()
+      ORDER BY start_time ASC
+    `,
+    [chargerId, userId],
+  );
+
+  return result.rows;
+}
+export async function cancelReservationByIdAndUserId(
+  reservationId: string,
+  userId: string,
+): Promise<boolean> {
+  const result = await pool.query(
+    `
+      UPDATE reservations
+      SET
+        status = 'cancelled',
+        cancelled_at = NOW()
+      WHERE id = $1
+        AND user_id = $2
+        AND status = 'active'
+      RETURNING id
+    `,
+    [reservationId, userId],
+  );
+
+  return (result.rowCount ?? 0) > 0;
 }
