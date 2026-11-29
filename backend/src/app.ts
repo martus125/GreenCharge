@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import apiRoutes from './routes/api.routes.js';
 
 import { env } from './config/env.js';
 
@@ -39,7 +40,8 @@ app.use(
 // Infrastructure routes
 app.use('/api/health', healthRoutes);
 
-// Versioned business API routes will be registered here.
+// Versioned business API routes
+app.use('/api/v1', apiRoutes);
 
 // Error handling
 app.use(notFoundMiddleware);

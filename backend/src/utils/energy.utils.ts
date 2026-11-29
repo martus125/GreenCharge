@@ -1,6 +1,9 @@
 import { INTERVAL_MS } from './date.utils.js';
+import { CLEAN_ENERGY_SOURCES } from '../types/energy.types.js';
 
-import type { EnergyDateRange, EnergyInterval } from '../types/energy.types.js';
+import type { EnergyDateRange, EnergyInterval, EnergySource } from '../types/energy.types.js';
+
+const cleanEnergySources = new Set<string>(CLEAN_ENERGY_SOURCES);
 
 export function normalizeIntervals(
   intervals: EnergyInterval[],
@@ -30,4 +33,15 @@ export function normalizeIntervals(
   }
 
   return [...uniqueIntervals.values()].sort((a, b) => Date.parse(a.from) - Date.parse(b.from));
+}
+
+export function calculateCleanEnergyPercentage(sources: EnergySource[]): number {
+  return sources.reduce(
+    (total, source) => (cleanEnergySources.has(source.fuel) ? total + source.perc : total),
+    0,
+  );
+}
+
+export function roundPercentage(value: number): number {
+  return Math.round(value * 100) / 100;
 }

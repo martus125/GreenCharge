@@ -27,3 +27,11 @@ const energyIntervalSchema = z.object({
 export const energyApiResponseSchema = z.object({
   data: z.array(energyIntervalSchema),
 });
+export const chargingWindowQuerySchema = z.strictObject({
+  hours: z
+    .string()
+    .regex(/^[1-6]$/, {
+      message: 'Charging duration must be a whole number between 1 and 6 hours.',
+    })
+    .transform(Number),
+});
