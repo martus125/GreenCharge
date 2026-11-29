@@ -44,3 +44,9 @@ export interface ReservationBookingRow {
   end_time: Date;
   is_own_reservation: boolean;
 }
+export interface InsertReservationInput {
+  chargerId: number;
+  userId: string;
+  startTime: Date;
+  endTime: Date;
+}
