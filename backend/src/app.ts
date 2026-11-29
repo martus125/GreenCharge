@@ -1,19 +1,20 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+
 import apiRoutes from './routes/api.routes.js';
+import healthRoutes from './routes/health.routes.js';
 
 import { env } from './config/env.js';
 
-import healthRoutes from './routes/health.routes.js';
-
 import { errorMiddleware } from './middleware/error.middleware.js';
-
 import { notFoundMiddleware } from './middleware/not-found.middleware.js';
-
 import { apiRateLimiter } from './middleware/rate-limit.middleware.js';
 
 const app = express();
+
+// Reverse proxy configuration
+app.set('trust proxy', env.trustProxyHops || false);
 
 // Security configuration
 app.disable('x-powered-by');
@@ -28,6 +29,9 @@ app.use(
   }),
 );
 
+// Infrastructure routes
+app.use('/api/health', healthRoutes);
+
 // Request processing
 app.use('/api', apiRateLimiter);
 
@@ -36,9 +40,6 @@ app.use(
     limit: '16kb',
   }),
 );
-
-// Infrastructure routes
-app.use('/api/health', healthRoutes);
 
 // Versioned business API routes
 app.use('/api/v1', apiRoutes);
