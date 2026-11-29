@@ -21,6 +21,18 @@ export function calculateDailyEnergyMix(
   intervals: EnergyInterval[],
   day: DateTime,
 ): DailyEnergyMix {
+  return roundDailyMix(calculateUnroundedDailyMix(intervals, day));
+}
+
+function roundDailyMix(mix: DailyEnergyMix): DailyEnergyMix {
+  return {
+    ...mix,
+    cleanEnergyPercentage:
+      mix.cleanEnergyPercentage === null ? null : roundPercentage(mix.cleanEnergyPercentage),
+  };
+}
+
+function calculateUnroundedDailyMix(intervals: EnergyInterval[], day: DateTime): DailyEnergyMix {
   const dayStart = day.setZone(ENERGY_TIME_ZONE).startOf('day');
   const dayEnd = dayStart.plus({ days: 1 });
 
@@ -73,7 +85,7 @@ export function calculateDailyEnergyMix(
   return {
     date: dayStart.toFormat('yyyy-MM-dd'),
     sources,
-    cleanEnergyPercentage: roundPercentage(totalCleanEnergy / intervalCount),
+    cleanEnergyPercentage: totalCleanEnergy / intervalCount,
     intervalCount,
     expectedIntervalCount,
     coveragePercentage: roundPercentage((intervalCount / expectedIntervalCount) * 100),
@@ -91,13 +103,13 @@ export function calculateEnergyMix(
   const normalizedIntervals = normalizeIntervals(intervals, getEnergyDateRange(now));
 
   const days = Array.from({ length: 3 }, (_, index) =>
-    calculateDailyEnergyMix(normalizedIntervals, today.plus({ days: index })),
+    calculateUnroundedDailyMix(normalizedIntervals, today.plus({ days: index })),
   );
 
   const completeDays = days.filter((day) => day.isComplete && day.cleanEnergyPercentage !== null);
 
   const greenestDay = completeDays.reduce<DailyEnergyMix | null>((best, day) => {
-    if (best === null || (day.cleanEnergyPercentage ?? 0) > (best.cleanEnergyPercentage ?? 0)) {
+    if (best === null || (day.cleanEnergyPercentage ?? 0) > (best.cleanEnergyPercentage ?? 0) + 1e-9) {
       return day;
     }
 
@@ -106,7 +118,7 @@ export function calculateEnergyMix(
 
   return {
     timeZone: ENERGY_TIME_ZONE,
-    days,
+    days: days.map(roundDailyMix),
     greenestDay: greenestDay?.date ?? null,
   };
 }

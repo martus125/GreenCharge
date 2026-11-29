@@ -11,12 +11,12 @@ import {
 
 const router = Router();
 
-router.use(requireAuth);
-
 router.use((_req, res, next) => {
   res.setHeader('Cache-Control', 'no-store');
   next();
 });
+
+router.use(requireAuth);
 
 router.get('/', getReservationsController);
 

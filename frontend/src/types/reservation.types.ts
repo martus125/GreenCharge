@@ -18,3 +18,7 @@ export interface CreateReservationInput {
   startTime: string;
   durationHours: number;
 }
+export interface ReservationDraft {
+  startTime: string;
+  durationHours: number;
+}

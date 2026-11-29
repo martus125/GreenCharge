@@ -27,6 +27,16 @@ vi.mock('../../src/config/env.js', () => ({
 const token = '550e8400-e29b-41d4-a716-446655440000';
 
 describe('REST API security', () => {
+  it('marks authentication failures on private resources as non-cacheable', async () => {
+    for (const path of ['/api/v1/reservations', '/api/v1/chargers/1/reservations']) {
+      const response = await request(app).get(path);
+
+      expect(response.status).toBe(401);
+      expect(response.headers['cache-control']).toBe('no-store');
+      expect(response.headers['www-authenticate']).toBe('Bearer');
+    }
+  });
+
   it('should reject requests exceeding the JSON body size limit', async () => {
     const response = await request(app)
       .post('/api/v1/reservations')
@@ -50,6 +60,39 @@ describe('REST API security', () => {
     expect(response.status).toBe(400);
 
     expect(response.body.error.code).toBe(ERROR_CODES.INVALID_JSON);
+  });
+
+  it('returns a safe 400 for an undecodable URL parameter', async () => {
+    const response = await request(app)
+      .get('/api/v1/reservations/%E0%A4%A')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({
+      error: {
+        code: ERROR_CODES.VALIDATION_ERROR,
+        message: 'The request URL contains an invalid parameter.',
+      },
+    });
+  });
+
+  it('allows the configured frontend origin for authenticated requests', async () => {
+    const response = await request(app)
+      .options('/api/v1/reservations')
+      .set('Origin', 'http://localhost:5173')
+      .set('Access-Control-Request-Method', 'DELETE')
+      .set('Access-Control-Request-Headers', 'authorization');
+
+    expect(response.status).toBe(204);
+    expect(response.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+    expect(response.headers['access-control-allow-methods']).toContain('DELETE');
+    expect(response.headers['access-control-allow-headers']).toContain('Authorization');
+
+    const otherOrigin = await request(app)
+      .get('/api/v1/reservations')
+      .set('Origin', 'https://other.example');
+
+    expect(otherOrigin.headers['access-control-allow-origin']).not.toBe('https://other.example');
   });
 
   it('should return a standardized error for unknown endpoints', async () => {

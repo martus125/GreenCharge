@@ -172,6 +172,18 @@ describe('calculateEnergyMix', () => {
     expect(result.greenestDay).toBe('2026-12-02');
   });
 
+  it('ranks complete days before rounding the displayed percentages', () => {
+    const intervals = [
+      ...createFullDay(today, 70),
+      ...createFullDay(today.plus({ days: 1 }), 70.004),
+    ];
+
+    const result = calculateEnergyMix(intervals, today);
+
+    expect(result.days.slice(0, 2).map((day) => day.cleanEnergyPercentage)).toEqual([70, 70]);
+    expect(result.greenestDay).toBe('2026-12-02');
+  });
+
   it('should choose the earliest day when percentages are equal', () => {
     const intervals = [
       ...createFullDay(today, 80),

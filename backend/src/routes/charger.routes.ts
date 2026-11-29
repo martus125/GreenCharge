@@ -13,11 +13,11 @@ router.get('/', getChargersController);
 
 router.get(
   '/:chargerId/reservations',
-  requireAuth,
   (_req, res, next) => {
     res.setHeader('Cache-Control', 'no-store');
     next();
   },
+  requireAuth,
   getChargerReservationsController,
 );
 

@@ -3,6 +3,7 @@ import { getSessionToken } from '../utils/session.utils';
 import type {
   ApiResponse,
   ApiErrorDetail,
+  ApiErrorResponse,
 } from '../types/api.types';
 
 const API_URL = (
@@ -80,7 +81,7 @@ async function request<T>(
   }
 
   if (!response.ok) {
-    const payload = await response
+    const payload: ApiErrorResponse | null = await response
       .json()
       .catch(() => null);
 
@@ -119,14 +120,4 @@ export async function apiDelete(
     method: 'DELETE',
     authenticated: true,
   });
-}
-
-export interface HealthResponse {
-  status: string;
-  service: string;
-  database: string;
-}
-
-export function getHealth(): Promise<HealthResponse> {
-  return request<HealthResponse>('/health');
 }

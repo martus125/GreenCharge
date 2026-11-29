@@ -30,6 +30,16 @@ export const errorMiddleware: ErrorRequestHandler = (error: unknown, _req, res, 
     return;
   }
 
+  if (error instanceof URIError && 'status' in error && error.status === 400) {
+    res.status(400).json({
+      error: {
+        code: ERROR_CODES.VALIDATION_ERROR,
+        message: 'The request URL contains an invalid parameter.',
+      },
+    });
+    return;
+  }
+
   if (hasErrorType(error, 'entity.parse.failed')) {
     res.status(400).json({
       error: {

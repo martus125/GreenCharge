@@ -1,0 +1,217 @@
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, CalendarDays, CheckCircle2, Clock, MapPin, RefreshCw, Zap } from 'lucide-react';
+import { DateTime } from 'luxon';
+
+import CancelBookingDialog from '../components/CancelBookingDialog';
+import ErrorMessage from '../components/ErrorMessage';
+import LoadingState from '../components/LoadingState';
+import { useReservationQuery } from '../hooks/useReservationQuery';
+import { cancelReservation, getReservations } from '../services/reservation.service';
+import type { Reservation } from '../types/reservation.types';
+import {
+  BOOKING_STATUSES,
+  bookingError,
+  canCancelBooking,
+  getBookingStatus,
+  type BookingStatus,
+} from '../utils/booking.utils';
+import { formatDateTime } from '../utils/date.utils';
+
+type BookingFilter = 'all' | BookingStatus;
+const statuses = Object.keys(BOOKING_STATUSES) as BookingStatus[];
+const filters: BookingFilter[] = ['all', ...statuses];
+
+interface MyBookingsProps {
+  onBrowseReservations: () => void;
+}
+
+export default function MyBookings({ onBrowseReservations }: MyBookingsProps) {
+  const { result, refresh } = useReservationQuery(getReservations, bookingError);
+  const [filter, setFilter] = useState<BookingFilter>('all');
+  const [now, setNow] = useState(() => Date.now());
+  const [selected, setSelected] = useState<Reservation | null>(null);
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const pending = useRef(false);
+  const successRef = useRef<HTMLParagraphElement>(null);
+  const refreshRef = useRef<HTMLButtonElement>(null);
+  const trigger = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    const update = () => setNow(Date.now());
+    const timer = window.setInterval(update, 1000);
+    window.addEventListener('focus', update);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', update);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (selected || !trigger.current) return;
+    if (success) successRef.current?.focus();
+    else if (trigger.current.isConnected) trigger.current.focus();
+    else refreshRef.current?.focus();
+    trigger.current = null;
+  }, [selected, success]);
+
+  const bookings = result.status === 'ready' ? result.data : [];
+  const counts = { upcoming: 0, 'in-progress': 0, completed: 0, cancelled: 0 };
+  const visibleBookings = bookings.flatMap((booking) => {
+    const status = getBookingStatus(booking, now);
+    counts[status] += 1;
+    return filter === 'all' || filter === status ? [{ booking, status }] : [];
+  });
+
+  async function confirmCancellation() {
+    if (!selected || pending.current) return;
+    const confirmedAt = DateTime.now().toMillis();
+    setNow(confirmedAt);
+    if (!canCancelBooking(getBookingStatus(selected, confirmedAt))) return;
+
+    pending.current = true;
+    setCancelling(true);
+    setCancelError(null);
+    try {
+      await cancelReservation(selected.id);
+      setSelected(null);
+      setSuccess(`Reservation at ${selected.chargerName} cancelled.`);
+      refresh();
+    } catch (error: unknown) {
+      setCancelError(bookingError(error, 'Unable to cancel the reservation. Please try again.'));
+    } finally {
+      pending.current = false;
+      setCancelling(false);
+    }
+  }
+
+  return (
+    <div className="page">
+      <header className="page-header">
+        <div>
+          <h1>My Bookings</h1>
+          <p>View your charging sessions and manage your reservations.</p>
+        </div>
+        <button
+          ref={refreshRef}
+          type="button"
+          className="button button-secondary"
+          aria-disabled={result.status === 'loading' || cancelling}
+          onClick={() => {
+            if (result.status !== 'loading' && !pending.current) {
+              setSuccess(null);
+              refresh();
+            }
+          }}
+        >
+          <RefreshCw size={16} />
+          Refresh bookings
+        </button>
+      </header>
+
+      {success && (
+        <p ref={successRef} className="info-strip booking-success" tabIndex={-1} role="status">
+          <CheckCircle2 size={18} /> {success}
+        </p>
+      )}
+      {result.status === 'loading' && <LoadingState message="Loading your reservations..." />}
+      {result.status === 'error' && <ErrorMessage message={result.message} onRetry={refresh} />}
+
+      {result.status === 'ready' && (
+        <>
+          <dl className="booking-summary" aria-label="Reservation counts">
+            {statuses.map((status) => (
+              <div className="card booking-count" key={status}>
+                <dt>{BOOKING_STATUSES[status]}</dt>
+                <dd>{counts[status]}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <div className="booking-toolbar">
+            <div className="booking-filters" role="group" aria-label="Filter reservations">
+              {filters.map((option) => (
+                <button
+                  type="button"
+                  className="button button-secondary booking-filter"
+                  key={option}
+                  aria-pressed={filter === option}
+                  onClick={() => setFilter(option)}
+                >
+                  {option === 'all' ? 'All' : BOOKING_STATUSES[option]}
+                </button>
+              ))}
+            </div>
+            <p className="muted booking-time-zone"><Clock size={16} /> Europe/London</p>
+          </div>
+
+          {visibleBookings.length === 0 ? (
+            <section className="state-panel booking-empty">
+              <CalendarDays size={30} />
+              <h2>{bookings.length ? 'No reservations match this filter' : 'No reservations yet'}</h2>
+              <p>{bookings.length ? 'Choose a different filter or book another session.' : 'Choose a charger and schedule your first session.'}</p>
+              <button type="button" className="button button-primary" onClick={onBrowseReservations}>
+                Browse reservations <ArrowRight size={16} />
+              </button>
+            </section>
+          ) : (
+            <ul className="booking-list" aria-label="Your reservations">
+              {visibleBookings.map(({ booking, status }) => (
+                <li className="card booking-item" key={booking.id}>
+                  <div className="booking-item-details">
+                    <h2><Zap size={18} /> {booking.chargerName}</h2>
+                    <p className="muted"><MapPin size={16} /> {booking.chargerLocation}</p>
+                  </div>
+                  <dl className="booking-times">
+                    <div>
+                      <dt>Starts</dt>
+                      <dd><time dateTime={booking.startTime}>{formatDateTime(booking.startTime, true)}</time></dd>
+                    </div>
+                    <div>
+                      <dt>Ends</dt>
+                      <dd><time dateTime={booking.endTime}>{formatDateTime(booking.endTime, true)}</time></dd>
+                    </div>
+                    <div>
+                      <dt>Duration</dt>
+                      <dd>{booking.durationHours} {booking.durationHours === 1 ? 'hour' : 'hours'}</dd>
+                    </div>
+                  </dl>
+                  <div className="booking-item-actions">
+                    <span className="booking-status" data-status={status}>{BOOKING_STATUSES[status]}</span>
+                    {canCancelBooking(status) && (
+                      <button
+                        type="button"
+                        className="button button-secondary"
+                        aria-haspopup="dialog"
+                        onClick={(event) => {
+                          trigger.current = event.currentTarget;
+                          setSuccess(null);
+                          setCancelError(null);
+                          setSelected(booking);
+                        }}
+                      >
+                        Cancel reservation
+                      </button>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+
+      {selected && (
+        <CancelBookingDialog
+          booking={selected}
+          pending={cancelling}
+          canConfirm={canCancelBooking(getBookingStatus(selected, now))}
+          error={cancelError}
+          onDismiss={() => { if (!pending.current) setSelected(null); }}
+          onConfirm={confirmCancellation}
+        />
+      )}
+    </div>
+  );
+}
