@@ -16,7 +16,8 @@
     "check:charging-window": "tsx scripts/check-charging-window.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "test:database": "vitest run --config vitest.database.config.ts"
   },
   "keywords": [],
   "author": "",
