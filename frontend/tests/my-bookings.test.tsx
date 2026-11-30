@@ -31,6 +31,12 @@ it('shows booking counts and allows each status to be filtered', async () => {
   const list = await screen.findByRole('list', { name: 'Your reservations' });
   expect(within(list).getAllByRole('listitem')).toHaveLength(4);
   expect(within(list).getAllByRole('button', { name: 'Cancel reservation' })).toHaveLength(2);
+  const exports = within(list).getAllByRole('link', { name: 'Add to calendar' });
+  expect(exports).toHaveLength(1);
+  expect(exports[0]).toHaveAttribute('download', 'greencharge-reservation.ics');
+  const href = exports[0].getAttribute('href') ?? '';
+  expect(href).toMatch(/^data:text\/calendar;charset=utf-8,/);
+  expect(decodeURIComponent(href)).toContain('SUMMARY:EV charging at North charger');
   expect(within(list).getAllByText('12 Jan 2027, 13:30 UTC+00:00')).toHaveLength(2);
   expect(within(list).getAllByText('2 hours')).toHaveLength(4);
   const filters = within(screen.getByRole('group', { name: 'Filter reservations' }));
@@ -44,6 +50,9 @@ it('shows booking counts and allows each status to be filtered', async () => {
     await user.click(filters.getByRole('button', { name: filter }));
     expect(within(list).getAllByRole('listitem')).toHaveLength(1);
     expect(within(list).getByRole('heading', { name: charger })).toBeVisible();
+    expect(within(list).queryAllByRole('link', { name: 'Add to calendar' })).toHaveLength(
+      filter === 'Upcoming' ? 1 : 0,
+    );
     expect(filters.getByRole('button', { name: filter })).toHaveAttribute('aria-pressed', 'true');
   }
   await user.click(filters.getByRole('button', { name: 'All' }));

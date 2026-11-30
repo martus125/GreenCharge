@@ -1216,6 +1216,10 @@ a {
   gap: 8px;
 }
 
+.booking-item-actions a.button {
+  text-decoration: none;
+}
+
 .booking-status {
   padding: 4px 9px;
   border-radius: 999px;

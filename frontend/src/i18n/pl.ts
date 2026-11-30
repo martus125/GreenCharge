@@ -1,4 +1,6 @@
 export const polish: Readonly<Record<string, string>> = {
+  'Add to calendar': 'Dodaj do kalendarza',
+  'EV charging at {charger}': 'Ładowanie EV – {charger}',
   Today: 'Dziś',
   Tomorrow: 'Jutro',
   'Day after tomorrow': 'Pojutrze',

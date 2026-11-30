@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   CalendarDays,
+  CalendarPlus,
   CheckCircle2,
   Clock,
   MapPin,
@@ -26,6 +27,7 @@ import {
   type BookingStatus,
 } from '../utils/booking.utils';
 import { formatDateTime } from '../utils/date.utils';
+import { createCalendarFile } from '../utils/calendar-export';
 
 type BookingFilter = 'all' | BookingStatus;
 const statuses = Object.keys(BOOKING_STATUSES) as BookingStatus[];
@@ -227,6 +229,21 @@ export default function MyBookings({ onBrowseReservations }: MyBookingsProps) {
                     <span className="booking-status" data-status={status}>
                       {t(BOOKING_STATUSES[status])}
                     </span>
+                    {status === 'upcoming' && (
+                      <a
+                        className="button button-secondary"
+                        download="greencharge-reservation.ics"
+                        href={`data:text/calendar;charset=utf-8,${encodeURIComponent(
+                          createCalendarFile(
+                            booking,
+                            t('EV charging at {charger}', { charger: booking.chargerName }),
+                          ),
+                        )}`}
+                      >
+                        <CalendarPlus size={16} />
+                        {t('Add to calendar')}
+                      </a>
+                    )}
                     {canCancelBooking(status) && (
                       <button
                         type="button"
