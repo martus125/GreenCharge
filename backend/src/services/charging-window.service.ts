@@ -99,6 +99,10 @@ export function calculateBestChargingWindow(
 
   return {
     window,
+    forecast: normalizedIntervals.map((interval, index) => ({
+      startTime: new Date(interval.from).toISOString(),
+      cleanEnergyPercentage: roundPercentage(cleanEnergyValues[index]),
+    })),
     forecastCoverage: {
       from: new Date(range.from).toISOString(),
       to: new Date(range.to).toISOString(),

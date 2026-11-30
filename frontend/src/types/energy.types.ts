@@ -30,6 +30,10 @@ export interface ChargingWindow {
 
 export interface ChargingWindowResponse {
   window: ChargingWindow;
+  forecast?: {
+    startTime: string;
+    cleanEnergyPercentage: number;
+  }[];
   forecastCoverage: {
     from: string;
     to: string;

@@ -117,3 +117,35 @@ it('lets users retry a forecast after an API failure', async () => {
   expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled();
   expect(screen.queryByRole('button', { name: 'Reserve this time' })).not.toBeInTheDocument();
 });
+
+it('keeps the forecast below the recommendation and collapsed until opened', async () => {
+  const user = userEvent.setup();
+  await import('../src/components/ChargingForecast');
+  const fetchMock = mockFetch().mockResolvedValueOnce(
+    respond({
+      window: { startTime, endTime, durationHours: 2, cleanEnergyPercentage: 80, intervalCount: 4 },
+      forecastCoverage: {
+        from: '2027-01-12T00:00:00Z',
+        to: '2027-01-14T00:00:00Z',
+        intervalCount: 4,
+        expectedIntervalCount: 96,
+        isComplete: false,
+      },
+      forecast: [0, 1, 2, 3].map((index) => ({
+        startTime: new Date(Date.parse(startTime) + index * 1_800_000).toISOString(),
+        cleanEnergyPercentage: 80,
+      })),
+    }),
+  );
+  render(<SmartCharging onReserve={vi.fn()} />);
+  await user.click(screen.getByRole('button', { name: 'Find best charging time' }));
+  const disclosure = await screen.findByText('Hourly energy forecast');
+  expect(disclosure.closest('details')).not.toHaveAttribute('open');
+  expect(screen.getByRole('button', { name: 'Reserve this time' })).toBeVisible();
+  expect(screen.queryByRole('figure')).not.toBeInTheDocument();
+  await user.click(disclosure);
+  expect(await screen.findByRole('figure', { name: 'Clean energy share by time' })).toBeVisible();
+  expect(screen.getByText('Recommended window')).toBeVisible();
+  expect(screen.getByText('Gaps indicate missing forecast data.')).toBeVisible();
+  expect(fetchMock).toHaveBeenCalledOnce();
+});

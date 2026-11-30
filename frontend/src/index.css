@@ -938,6 +938,52 @@ a {
   background: var(--tint);
 }
 
+.charging-forecast {
+  margin-top: 16px;
+  min-width: 0;
+}
+
+.charging-forecast summary {
+  width: fit-content;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.charging-forecast summary svg {
+  display: inline-block;
+  margin-inline: 4px;
+  color: var(--accent);
+  vertical-align: text-bottom;
+}
+
+.charging-forecast summary:focus-visible {
+  outline: 3px solid #83c69f;
+  outline-offset: 4px;
+}
+
+.charging-forecast figure {
+  min-width: 0;
+  margin: 12px 0 0;
+}
+
+.charging-forecast figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.charging-forecast figcaption i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--accent);
+  opacity: 0.55;
+}
+
 .reservation-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(280px, 320px);

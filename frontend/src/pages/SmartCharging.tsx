@@ -1,5 +1,5 @@
 import { formatNumber, hourUnit, useLanguage } from '../i18n/language';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 
 import { ArrowRight, CalendarDays, Clock, Info, Leaf, Zap } from 'lucide-react';
 
@@ -13,6 +13,8 @@ import { formatDateTime } from '../utils/date.utils';
 import type { ChargingWindowResponse } from '../types/energy.types';
 
 import type { ReservationDraft } from '../types/reservation.types';
+
+const ChargingForecast = lazy(() => import('../components/ChargingForecast'));
 
 interface SmartChargingProps {
   onReserve: (draft: ReservationDraft) => void;
@@ -206,6 +208,11 @@ export default function SmartCharging({ onReserve }: SmartChargingProps) {
             </button>
           </div>
         </section>
+      )}
+      {!!result?.forecast?.length && (
+        <Suspense fallback={null}>
+          <ChargingForecast result={result} />
+        </Suspense>
       )}
     </div>
   );

@@ -1,4 +1,8 @@
 export const polish: Readonly<Record<string, string>> = {
+  'Hourly energy forecast': 'Prognoza godzinowa',
+  'Clean energy share by time': 'Udział czystej energii w czasie',
+  'Recommended window': 'Zalecany termin',
+  'Gaps indicate missing forecast data.': 'Przerwy na wykresie oznaczają brak danych.',
   'Add to calendar': 'Dodaj do kalendarza',
   'EV charging at {charger}': 'Ładowanie EV – {charger}',
   Today: 'Dziś',

@@ -169,6 +169,12 @@ describe('calculateBestChargingWindow', () => {
 
     expect(result.window.cleanEnergyPercentage).toBe(95);
     expect(result.forecastCoverage.intervalCount).toBe(4);
+    expect(result.forecast).toEqual([
+      { startTime: '2026-12-02T00:00:00.000Z', cleanEnergyPercentage: 20 },
+      { startTime: '2026-12-02T00:30:00.000Z', cleanEnergyPercentage: 40 },
+      { startTime: '2026-12-02T01:00:00.000Z', cleanEnergyPercentage: 90 },
+      { startTime: '2026-12-02T01:30:00.000Z', cleanEnergyPercentage: 100 },
+    ]);
   });
 
   it.each([
