@@ -86,6 +86,36 @@ Zod validates inputs, SQL uses parameters, and the API uses Helmet, CORS, rate l
 
 ## Run locally
 
+### Docker Compose
+
+Use Docker with Compose v2. From the repository root, copy the Compose environment
+template and generate a session secret:
+
+```bash
+cp .env.example .env
+docker run --rm node:26-bookworm-slim node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+In PowerShell, use `Copy-Item .env.example .env` for the copy command. Paste the
+generated value into `SESSION_SECRET` in the root `.env` and keep it across
+restarts so your browser can still access its bookings.
+
+```bash
+docker compose up --build
+```
+
+Open [localhost:8080](http://localhost:8080). Check the API and database at
+[localhost:8080/api/health/ready](http://localhost:8080/api/health/ready).
+PostgreSQL loads the schema and seeds three chargers when it initializes an
+empty volume. Energy forecasts require access to the NESO API.
+
+Use `docker compose down` to stop the stack and keep the data. To delete all
+local bookings and seed a fresh database on the next start, use
+`docker compose down --volumes`. After changing application code, run
+`docker compose up --build` again.
+
+### Node.js and PostgreSQL
+
 Use Node.js 26.x and PostgreSQL 14+ with permission to enable `btree_gist`. From the repository root:
 
 ```bash
