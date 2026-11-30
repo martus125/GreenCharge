@@ -1,10 +1,4 @@
-import {
-  LayoutDashboard,
-  Zap,
-  CalendarDays,
-  ClipboardList,
-  Leaf,
-} from 'lucide-react';
+import { LayoutDashboard, Zap, CalendarDays, ClipboardList, Leaf } from 'lucide-react';
 
 import type { Page } from '../types/navigation.types';
 
@@ -36,10 +30,7 @@ const navigation = [
   },
 ] as const;
 
-export default function Sidebar({
-  activePage,
-  onNavigate,
-}: SidebarProps) {
+export default function Sidebar({ activePage, onNavigate }: SidebarProps) {
   return (
     <aside className="sidebar">
       <div className="brand">
@@ -59,12 +50,8 @@ export default function Sidebar({
         {navigation.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
-            className={`nav-item ${
-              activePage === id ? 'active' : ''
-            }`}
-            aria-current={
-              activePage === id ? 'page' : undefined
-            }
+            className={`nav-item ${activePage === id ? 'active' : ''}`}
+            aria-current={activePage === id ? 'page' : undefined}
             onClick={() => onNavigate(id)}
           >
             <Icon size={19} />

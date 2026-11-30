@@ -432,6 +432,23 @@ describe('Reservation REST API', () => {
       expect(response.text).toBe('');
     });
 
+    it('returns 409 when the owner tries to cancel a completed reservation', async () => {
+      mockedCancel.mockResolvedValue(false);
+      mockedFindById.mockResolvedValue(
+        createReservationRow({
+          start_time: new Date('2000-01-01T10:00:00Z'),
+          end_time: new Date('2000-01-01T12:00:00Z'),
+        }),
+      );
+
+      const response = await request(app)
+        .delete(`${baseUrl}/${TEST_RESERVATION_ID}`)
+        .set('Authorization', authorizationA);
+
+      expect(response.status).toBe(409);
+      expect(response.body.error.code).toBe(ERROR_CODES.RESERVATION_ALREADY_ENDED);
+    });
+
     it('should reject cancellation of another user reservation', async () => {
       const response = await request(app)
         .delete(`${baseUrl}/${TEST_RESERVATION_ID}`)

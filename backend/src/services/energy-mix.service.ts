@@ -109,7 +109,10 @@ export function calculateEnergyMix(
   const completeDays = days.filter((day) => day.isComplete && day.cleanEnergyPercentage !== null);
 
   const greenestDay = completeDays.reduce<DailyEnergyMix | null>((best, day) => {
-    if (best === null || (day.cleanEnergyPercentage ?? 0) > (best.cleanEnergyPercentage ?? 0) + 1e-9) {
+    if (
+      best === null ||
+      (day.cleanEnergyPercentage ?? 0) > (best.cleanEnergyPercentage ?? 0) + 1e-9
+    ) {
       return day;
     }
 

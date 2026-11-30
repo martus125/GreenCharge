@@ -805,36 +805,6 @@ a {
   padding-top: 22px;
 }
 
-.algorithm-info {
-  display: flex;
-  align-items: flex-start;
-  gap: 18px;
-  margin-top: 24px;
-}
-
-.algorithm-info-icon {
-  display: grid;
-  place-items: center;
-  background: #eaf2ec;
-  color: var(--primary);
-  border-radius: 10px;
-  width: 45px;
-  height: 45px;
-  flex-shrink: 0;
-}
-
-.algorithm-info h3 {
-  font-size: 16px;
-  margin-bottom: 10px;
-}
-
-.algorithm-info p {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.8;
-  margin-top: 8px;
-}
-
 @media (max-width: 700px) {
   .duration-options {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1056,6 +1026,17 @@ a {
 
   .reservation-calendar .fc {
     font-size: 11px;
+  }
+
+  .reservation-calendar .fc-daygrid-more-link {
+    padding: 2px 5px;
+    border-radius: 6px;
+    background: #eaf2ec;
+    font-weight: 700;
+  }
+
+  .reservation-calendar .fc-timeGridDay-view .fc-event-title {
+    white-space: normal;
   }
 }
 

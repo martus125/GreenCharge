@@ -23,6 +23,7 @@ export function canCancelBooking(status: BookingStatus) {
 
 export function bookingError(error: unknown, fallback: string) {
   if (!(error instanceof ApiError)) return fallback;
+  if (error.code === 'RESERVATION_ALREADY_ENDED') return 'This reservation has already ended.';
 
   switch (error.statusCode) {
     case 0:

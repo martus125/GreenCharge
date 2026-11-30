@@ -50,10 +50,15 @@ export default function CancelBookingDialog({
         <h2 id={titleId}>Cancel reservation?</h2>
         <p id={descriptionId}>
           Release your booking at <strong>{booking.chargerName}</strong> from{' '}
-          {formatDateTime(booking.startTime, true)} to {formatDateTime(booking.endTime, true)} (London).
+          {formatDateTime(booking.startTime, true)} to {formatDateTime(booking.endTime, true)}{' '}
+          (London).
         </p>
-        {error && <p className="booking-warning" role="alert">{error}</p>}
-        {!canConfirm && !pending && (
+        {error && (
+          <p className="booking-warning" role="alert">
+            {error}
+          </p>
+        )}
+        {!canConfirm && !pending && !error && (
           <p role="status">This reservation has ended and can no longer be cancelled.</p>
         )}
         <div className="booking-dialog-actions">
@@ -62,7 +67,9 @@ export default function CancelBookingDialog({
             ref={keepRef}
             className="button button-secondary"
             aria-disabled={pending}
-            onClick={() => { if (!pending) onDismiss(); }}
+            onClick={() => {
+              if (!pending) onDismiss();
+            }}
           >
             Keep reservation
           </button>

@@ -135,6 +135,7 @@ export async function cancelReservationByIdAndUserId(
       WHERE id = $1
         AND user_id = $2
         AND status = 'active'
+        AND end_time > NOW()
       RETURNING id
     `,
     [reservationId, userId],

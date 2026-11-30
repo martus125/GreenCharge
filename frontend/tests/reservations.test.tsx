@@ -58,6 +58,10 @@ it('validates missing fields, past times, a spring gap and overlapping reservati
   const date = await screen.findByLabelText('Start date');
   const time = screen.getByLabelText('Start time (London)');
   expect(confirmButton()).toBeDisabled();
+  fireEvent.change(date, { target: { value: '2027-01-12' } });
+  fireEvent.change(time, { target: { value: '13:17' } });
+  expect(screen.getByText('Choose a start time on the hour or half hour.')).toBeVisible();
+  expect(confirmButton()).toBeDisabled();
   fireEvent.change(date, { target: { value: '2027-01-10' } });
   fireEvent.change(time, { target: { value: '13:30' } });
   expect(screen.getByText('Choose a start time in the future.')).toBeVisible();

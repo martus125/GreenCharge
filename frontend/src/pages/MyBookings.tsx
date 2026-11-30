@@ -1,11 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, CalendarDays, CheckCircle2, Clock, MapPin, RefreshCw, Zap } from 'lucide-react';
+import {
+  ArrowRight,
+  CalendarDays,
+  CheckCircle2,
+  Clock,
+  MapPin,
+  RefreshCw,
+  Zap,
+} from 'lucide-react';
 import { DateTime } from 'luxon';
 
 import CancelBookingDialog from '../components/CancelBookingDialog';
 import ErrorMessage from '../components/ErrorMessage';
 import LoadingState from '../components/LoadingState';
 import { useReservationQuery } from '../hooks/useReservationQuery';
+import { ApiError } from '../services/api';
 import { cancelReservation, getReservations } from '../services/reservation.service';
 import type { Reservation } from '../types/reservation.types';
 import {
@@ -39,7 +48,7 @@ export default function MyBookings({ onBrowseReservations }: MyBookingsProps) {
   const trigger = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
-    const update = () => setNow(Date.now());
+    const update = () => setNow((previous) => Math.max(previous, Date.now()));
     const timer = window.setInterval(update, 1000);
     window.addEventListener('focus', update);
     return () => {
@@ -67,8 +76,9 @@ export default function MyBookings({ onBrowseReservations }: MyBookingsProps) {
   async function confirmCancellation() {
     if (!selected || pending.current) return;
     const confirmedAt = DateTime.now().toMillis();
-    setNow(confirmedAt);
-    if (!canCancelBooking(getBookingStatus(selected, confirmedAt))) return;
+    const currentTime = Math.max(now, confirmedAt);
+    setNow(currentTime);
+    if (!canCancelBooking(getBookingStatus(selected, currentTime))) return;
 
     pending.current = true;
     setCancelling(true);
@@ -79,6 +89,10 @@ export default function MyBookings({ onBrowseReservations }: MyBookingsProps) {
       setSuccess(`Reservation at ${selected.chargerName} cancelled.`);
       refresh();
     } catch (error: unknown) {
+      if (error instanceof ApiError && error.code === 'RESERVATION_ALREADY_ENDED') {
+        setNow(Math.max(DateTime.now().toMillis(), Date.parse(selected.endTime)));
+        refresh();
+      }
       setCancelError(bookingError(error, 'Unable to cancel the reservation. Please try again.'));
     } finally {
       pending.current = false;
@@ -143,15 +157,27 @@ export default function MyBookings({ onBrowseReservations }: MyBookingsProps) {
                 </button>
               ))}
             </div>
-            <p className="muted booking-time-zone"><Clock size={16} /> Europe/London</p>
+            <p className="muted booking-time-zone">
+              <Clock size={16} /> Europe/London
+            </p>
           </div>
 
           {visibleBookings.length === 0 ? (
             <section className="state-panel booking-empty">
               <CalendarDays size={30} />
-              <h2>{bookings.length ? 'No reservations match this filter' : 'No reservations yet'}</h2>
-              <p>{bookings.length ? 'Choose a different filter or book another session.' : 'Choose a charger and schedule your first session.'}</p>
-              <button type="button" className="button button-primary" onClick={onBrowseReservations}>
+              <h2>
+                {bookings.length ? 'No reservations match this filter' : 'No reservations yet'}
+              </h2>
+              <p>
+                {bookings.length
+                  ? 'Choose a different filter or book another session.'
+                  : 'Choose a charger and schedule your first session.'}
+              </p>
+              <button
+                type="button"
+                className="button button-primary"
+                onClick={onBrowseReservations}
+              >
                 Browse reservations <ArrowRight size={16} />
               </button>
             </section>
@@ -160,25 +186,41 @@ export default function MyBookings({ onBrowseReservations }: MyBookingsProps) {
               {visibleBookings.map(({ booking, status }) => (
                 <li className="card booking-item" key={booking.id}>
                   <div className="booking-item-details">
-                    <h2><Zap size={18} /> {booking.chargerName}</h2>
-                    <p className="muted"><MapPin size={16} /> {booking.chargerLocation}</p>
+                    <h2>
+                      <Zap size={18} /> {booking.chargerName}
+                    </h2>
+                    <p className="muted">
+                      <MapPin size={16} /> {booking.chargerLocation}
+                    </p>
                   </div>
                   <dl className="booking-times">
                     <div>
                       <dt>Starts</dt>
-                      <dd><time dateTime={booking.startTime}>{formatDateTime(booking.startTime, true)}</time></dd>
+                      <dd>
+                        <time dateTime={booking.startTime}>
+                          {formatDateTime(booking.startTime, true)}
+                        </time>
+                      </dd>
                     </div>
                     <div>
                       <dt>Ends</dt>
-                      <dd><time dateTime={booking.endTime}>{formatDateTime(booking.endTime, true)}</time></dd>
+                      <dd>
+                        <time dateTime={booking.endTime}>
+                          {formatDateTime(booking.endTime, true)}
+                        </time>
+                      </dd>
                     </div>
                     <div>
                       <dt>Duration</dt>
-                      <dd>{booking.durationHours} {booking.durationHours === 1 ? 'hour' : 'hours'}</dd>
+                      <dd>
+                        {booking.durationHours} {booking.durationHours === 1 ? 'hour' : 'hours'}
+                      </dd>
                     </div>
                   </dl>
                   <div className="booking-item-actions">
-                    <span className="booking-status" data-status={status}>{BOOKING_STATUSES[status]}</span>
+                    <span className="booking-status" data-status={status}>
+                      {BOOKING_STATUSES[status]}
+                    </span>
                     {canCancelBooking(status) && (
                       <button
                         type="button"
@@ -208,7 +250,9 @@ export default function MyBookings({ onBrowseReservations }: MyBookingsProps) {
           pending={cancelling}
           canConfirm={canCancelBooking(getBookingStatus(selected, now))}
           error={cancelError}
-          onDismiss={() => { if (!pending.current) setSelected(null); }}
+          onDismiss={() => {
+            if (!pending.current) setSelected(null);
+          }}
           onConfirm={confirmCancellation}
         />
       )}

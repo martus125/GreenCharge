@@ -1,24 +1,12 @@
-import {
-  PieChart,
-  Pie,
-  Cell,
-  ResponsiveContainer,
-  Tooltip,
-} from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 
 import { Award, Info } from 'lucide-react';
 
-import type {
-  DailyEnergyMix,
-} from '../types/energy.types';
+import type { DailyEnergyMix } from '../types/energy.types';
 
 import { formatDate } from '../utils/date.utils';
 
-import {
-  getEnergyColor,
-  formatFuelName,
-  CLEAN_ENERGY_SOURCES,
-} from '../utils/energy.utils';
+import { getEnergyColor, formatFuelName, CLEAN_ENERGY_SOURCES } from '../utils/energy.utils';
 
 interface EnergyCardProps {
   day: DailyEnergyMix;
@@ -26,27 +14,15 @@ interface EnergyCardProps {
   isGreenest: boolean;
 }
 
-export default function EnergyCard({
-  day,
-  label,
-  isGreenest,
-}: EnergyCardProps) {
-  const sources = [...day.sources].sort(
-    (a, b) => b.perc - a.perc,
-  );
+export default function EnergyCard({ day, label, isGreenest }: EnergyCardProps) {
+  const sources = [...day.sources].sort((a, b) => b.perc - a.perc);
 
   return (
-    <article
-      className={`card energy-card ${
-        isGreenest ? 'greenest-card' : ''
-      }`}
-    >
+    <article className={`card energy-card ${isGreenest ? 'greenest-card' : ''}`}>
       <div className="energy-card-header">
         <div>
           <h3>{label}</h3>
-          <p className="muted">
-            {formatDate(day.date)}
-          </p>
+          <p className="muted">{formatDate(day.date)}</p>
         </div>
 
         {isGreenest && (
@@ -65,10 +41,7 @@ export default function EnergyCard({
       ) : (
         <>
           <div className="energy-chart">
-            <ResponsiveContainer
-              width="100%"
-              height={220}
-            >
+            <ResponsiveContainer width="100%" height={220}>
               <PieChart>
                 <Pie
                   data={sources}
@@ -80,10 +53,7 @@ export default function EnergyCard({
                   stroke="none"
                 >
                   {sources.map((source) => (
-                    <Cell
-                      key={source.fuel}
-                      fill={getEnergyColor(source.fuel)}
-                    />
+                    <Cell key={source.fuel} fill={getEnergyColor(source.fuel)} />
                   ))}
                 </Pie>
 
@@ -92,43 +62,28 @@ export default function EnergyCard({
             </ResponsiveContainer>
 
             <div className="chart-center">
-              <strong>
-                  {day.cleanEnergyPercentage.toFixed(2)}%
-              </strong>
+              <strong>{day.cleanEnergyPercentage.toFixed(2)}%</strong>
               <span>Clean energy</span>
             </div>
           </div>
 
           <div className="energy-legend">
             {sources.map((source) => (
-              <div
-                className="energy-legend-row"
-                key={source.fuel}
-              >
+              <div className="energy-legend-row" key={source.fuel}>
                 <span
                   className="legend-dot"
                   style={{
-                    backgroundColor: getEnergyColor(
-                      source.fuel,
-                    ),
+                    backgroundColor: getEnergyColor(source.fuel),
                   }}
                 />
 
-                <span className="fuel-name">
-                  {formatFuelName(source.fuel)}
-                </span>
+                <span className="fuel-name">{formatFuelName(source.fuel)}</span>
 
-                {CLEAN_ENERGY_SOURCES.includes(
-                  source.fuel,
-                ) && (
-                  <span className="clean-label">
-                    Clean
-                  </span>
+                {CLEAN_ENERGY_SOURCES.includes(source.fuel) && (
+                  <span className="clean-label">Clean</span>
                 )}
 
-                <strong>
-                  {source.perc.toFixed(1)}%
-                </strong>
+                <strong>{source.perc.toFixed(1)}%</strong>
               </div>
             ))}
           </div>
@@ -157,8 +112,7 @@ export default function EnergyCard({
         </div>
 
         <span className="muted">
-          {day.intervalCount} of{' '}
-          {day.expectedIntervalCount} intervals
+          {day.intervalCount} of {day.expectedIntervalCount} intervals
         </span>
 
         {!day.isComplete && (

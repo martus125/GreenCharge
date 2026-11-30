@@ -66,6 +66,18 @@ describe('Reservation PostgreSQL integration', () => {
     userB = randomUUID();
   });
 
+  it('does not cancel a completed reservation owned by the caller', async () => {
+    const reservation = await insertReservation({
+      chargerId: charger1,
+      userId: userA,
+      startTime: new Date('2000-01-01T10:00:00Z'),
+      endTime: new Date('2000-01-01T11:00:00Z'),
+    });
+
+    expect(await cancelReservationByIdAndUserId(reservation.id, userA)).toBe(false);
+    expect((await findReservationByIdAndUserId(reservation.id, userA))?.status).toBe('active');
+  });
+
   afterEach(async () => {
     await testPool.query(
       `

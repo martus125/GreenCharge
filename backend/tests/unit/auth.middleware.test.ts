@@ -115,22 +115,4 @@ describe('requireAuth', () => {
     expect(response.status).toBe(200);
     expect(response.text).not.toContain(token);
   });
-
-  it('should return a safe error when the server secret is invalid', async () => {
-    const originalSecret = env.sessionSecret;
-
-    try {
-      env.sessionSecret = 'invalid-secret';
-
-      const response = await request(app).get('/protected').set('Authorization', `Bearer ${token}`);
-
-      expect(response.status).toBe(500);
-
-      expect(response.body.error.code).toBe('INTERNAL_SERVER_ERROR');
-
-      expect(response.text).not.toContain('invalid-secret');
-    } finally {
-      env.sessionSecret = originalSecret;
-    }
-  });
 });

@@ -24,6 +24,14 @@ describe('Health REST API', () => {
     mockedCheckDatabaseConnection.mockResolvedValue(undefined);
   });
 
+  it('answers liveness without probing the database', async () => {
+    mockedCheckDatabaseConnection.mockRejectedValue(new Error('Database unavailable'));
+    const response = await request(app).get('/api/health/live');
+
+    expect(response.status).toBe(200);
+    expect(mockedCheckDatabaseConnection).not.toHaveBeenCalled();
+  });
+
   it('should return a healthy application status', async () => {
     const response = await request(app).get('/api/health');
 

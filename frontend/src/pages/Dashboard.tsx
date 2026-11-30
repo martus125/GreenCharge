@@ -1,12 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import {
-  ArrowRight,
-  Clock,
-  Leaf,
-  RefreshCw,
-  Zap,
-} from 'lucide-react';
+import { ArrowRight, Clock, Leaf, RefreshCw, Zap } from 'lucide-react';
 
 import EnergyCard from '../components/EnergyCard';
 import LoadingState from '../components/LoadingState';
@@ -15,25 +9,16 @@ import ErrorMessage from '../components/ErrorMessage';
 import { getEnergyMix } from '../services/energy.service';
 import { formatDate } from '../utils/date.utils';
 
-import type {
-  EnergyMixResponse,
-} from '../types/energy.types';
+import type { EnergyMixResponse } from '../types/energy.types';
 
 interface DashboardProps {
   onPlanCharging: () => void;
 }
 
-const DAY_LABELS = [
-  'Today',
-  'Tomorrow',
-  'Day after tomorrow',
-];
+const DAY_LABELS = ['Today', 'Tomorrow', 'Day after tomorrow'];
 
-export default function Dashboard({
-  onPlanCharging,
-}: DashboardProps) {
-  const [data, setData] =
-    useState<EnergyMixResponse | null>(null);
+export default function Dashboard({ onPlanCharging }: DashboardProps) {
+  const [data, setData] = useState<EnergyMixResponse | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -52,11 +37,7 @@ export default function Dashboard({
       .catch((err: unknown) => {
         if (controller.signal.aborted) return;
 
-        setError(
-          err instanceof Error
-            ? err.message
-            : 'Unable to load energy data.',
-        );
+        setError(err instanceof Error ? err.message : 'Unable to load energy data.');
       })
       .finally(() => {
         if (!controller.signal.aborted) {
@@ -80,23 +61,14 @@ export default function Dashboard({
     <div className="page">
       <header className="page-header">
         <div>
-          <span className="eyebrow">
-            ENERGY INSIGHTS
-          </span>
+          <span className="eyebrow">ENERGY INSIGHTS</span>
 
           <h1>Energy overview</h1>
 
-          <p>
-            Discover the UK energy mix and find a
-            cleaner way to charge your vehicle.
-          </p>
+          <p>Discover the UK energy mix and find a cleaner way to charge your vehicle.</p>
         </div>
 
-        <button
-          className="button button-secondary"
-          onClick={refresh}
-          disabled={loading}
-        >
+        <button className="button button-secondary" onClick={refresh} disabled={loading}>
           <RefreshCw size={17} />
           Refresh data
         </button>
@@ -113,11 +85,7 @@ export default function Dashboard({
           Europe/London
         </span>
 
-        <a
-          href="https://carbonintensity.org.uk/"
-          target="_blank"
-          rel="noreferrer"
-        >
+        <a href="https://carbonintensity.org.uk/" target="_blank" rel="noreferrer">
           Carbon Intensity API
         </a>
       </div>
@@ -125,10 +93,7 @@ export default function Dashboard({
       {loading ? (
         <LoadingState message="Fetching energy data. The server may take a moment to wake up." />
       ) : error ? (
-        <ErrorMessage
-          message={error}
-          onRetry={refresh}
-        />
+        <ErrorMessage message={error} onRetry={refresh} />
       ) : data ? (
         <>
           <section className="info-strip energy-summary">
@@ -137,7 +102,10 @@ export default function Dashboard({
               <h2>Greenest day with complete data</h2>
               {greenest?.cleanEnergyPercentage != null ? (
                 <p>
-                  <strong>{formatDate(greenest.date)} · {greenest.cleanEnergyPercentage.toFixed(2)}% clean energy.</strong>{' '}
+                  <strong>
+                    {formatDate(greenest.date)} · {greenest.cleanEnergyPercentage.toFixed(2)}% clean
+                    energy.
+                  </strong>{' '}
                   It has the highest average share of clean sources among days with complete data.
                 </p>
               ) : (
@@ -154,19 +122,15 @@ export default function Dashboard({
                 key={day.date}
                 day={day}
                 label={DAY_LABELS[index] ?? day.date}
-                isGreenest={
-                  day.date === data.greenestDay
-                }
+                isGreenest={day.date === data.greenestDay}
               />
             ))}
           </div>
 
           <p className="section-note">
-            Clean energy includes wind, solar, nuclear,
-            hydro and biomass. Daily averages are based
-            on available 30-minute intervals.
-            These shares describe the electricity mix.
-            Actual CO₂ emissions depend on the carbon intensity of that mix.
+            Clean energy includes wind, solar, nuclear, hydro and biomass. Daily averages are based
+            on available 30-minute intervals. These shares describe the electricity mix. Actual CO₂
+            emissions depend on the carbon intensity of that mix.
           </p>
         </>
       ) : null}
@@ -177,22 +141,14 @@ export default function Dashboard({
         </div>
 
         <div className="banner-content">
-          <span className="eyebrow">
-            SMART CHARGING
-          </span>
+          <span className="eyebrow">SMART CHARGING</span>
 
           <h2>Make every charge count.</h2>
 
-          <p>
-            Find the time when your vehicle can charge
-            using the highest share of clean energy.
-          </p>
+          <p>Find the time when your vehicle can charge using the highest share of clean energy.</p>
         </div>
 
-        <button
-          className="button button-primary"
-          onClick={onPlanCharging}
-        >
+        <button className="button button-primary" onClick={onPlanCharging}>
           Plan a charge
           <ArrowRight size={18} />
         </button>

@@ -70,6 +70,22 @@ describe('createReservationSchema', () => {
     expect(result.success).toBe(true);
   });
 
+  it.each([
+    '2026-12-01T12:17:00Z',
+    '2026-12-01T12:30:42Z',
+    '2026-12-01T12:30:00.000001Z',
+    '2026-12-01T12:30:00+05:45',
+  ])('rejects a start outside the half-hour grid: %s', (startTime) => {
+    expect(createReservationSchema.safeParse({ ...validInput, startTime }).success).toBe(false);
+  });
+
+  it('accepts both London clock-change occurrences of an aligned time', () => {
+    for (const offset of ['+01:00', '+00:00']) {
+      const startTime = `2026-10-25T01:30:00${offset}`;
+      expect(createReservationSchema.safeParse({ ...validInput, startTime }).success).toBe(true);
+    }
+  });
+
   it.each(['chargerId', 'startTime', 'durationHours'] as const)(
     'should reject a missing required field: %s',
     (field) => {

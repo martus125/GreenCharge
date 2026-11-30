@@ -37,6 +37,7 @@ it('starts on Dashboard and carries a Smart Charging recommendation through navi
     await user.click(reserve);
   });
   expect(await screen.findByLabelText('Start date')).toHaveValue('2027-01-12');
+  expect(window.location.hash).toBe('#/reservations');
   expect(screen.getByLabelText('Start time (London)')).toHaveValue('13:30');
   expect(screen.getByLabelText('Duration')).toHaveValue('2');
   expect(fetchMock.mock.calls.every(([, options]) => options?.method === 'GET')).toBe(true);
@@ -48,4 +49,5 @@ it('starts on Dashboard and carries a Smart Charging recommendation through navi
   );
   await user.click(navigation.getByRole('button', { name: 'My Bookings' }));
   expect(await screen.findByRole('heading', { name: 'No reservations yet' })).toBeVisible();
+  expect(window.location.hash).toBe('#/my-bookings');
 });

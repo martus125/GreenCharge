@@ -44,13 +44,16 @@ export default function ReservationForm({
     return () => window.clearInterval(timer);
   }, []);
   const options = getStartOptions(fields.date, fields.time);
-  const start = options.length === 1 ? options[0] : options.find((option) => option.offset === fields.offset);
+  const start =
+    options.length === 1 ? options[0] : options.find((option) => option.offset === fields.offset);
   const durationValid = RESERVATION_DURATIONS.includes(fields.durationHours);
   const end = durationValid && start ? getReservationEnd(start, fields.durationHours) : undefined;
 
   function validate(at: number) {
     if (!fields.date || !fields.time) return 'Choose a start date and time.';
-    if (!options.length) return 'This local time does not exist in Europe/London. Choose another time.';
+    if (!/:(00|30)$/.test(fields.time)) return 'Choose a start time on the hour or half hour.';
+    if (!options.length)
+      return 'This local time does not exist in Europe/London. Choose another time.';
     if (!start) return 'This local time occurs twice. Choose which occurrence to reserve.';
     if (start.toMillis() <= at) return 'Choose a start time in the future.';
     if (!end) return 'Choose a duration between 1 and 6 whole hours.';
@@ -73,11 +76,7 @@ export default function ReservationForm({
   }
 
   return (
-    <form
-      className="card reservation-form"
-      aria-describedby={messageId}
-      onSubmit={submit}
-    >
+    <form className="card reservation-form" aria-describedby={messageId} onSubmit={submit}>
       <h2>Book a charging session</h2>
       <fieldset disabled={submitting}>
         <label>
@@ -87,16 +86,21 @@ export default function ReservationForm({
             required
             min={londonTime(new Date(now).toISOString()).toISODate() ?? undefined}
             value={fields.date}
-            onChange={(event) => onChange({ ...fields, date: event.target.value, offset: undefined })}
+            onChange={(event) =>
+              onChange({ ...fields, date: event.target.value, offset: undefined })
+            }
           />
         </label>
         <label>
           Start time (London)
           <input
             type="time"
+            step={1800}
             required
             value={fields.time}
-            onChange={(event) => onChange({ ...fields, time: event.target.value, offset: undefined })}
+            onChange={(event) =>
+              onChange({ ...fields, time: event.target.value, offset: undefined })
+            }
           />
         </label>
         {options.length > 1 && (
@@ -105,10 +109,12 @@ export default function ReservationForm({
             <select
               required
               value={fields.offset ?? ''}
-              onChange={(event) => onChange({
-                ...fields,
-                offset: event.target.value === '' ? undefined : Number(event.target.value),
-              })}
+              onChange={(event) =>
+                onChange({
+                  ...fields,
+                  offset: event.target.value === '' ? undefined : Number(event.target.value),
+                })
+              }
             >
               <option value="">Choose an occurrence</option>
               {options.map((option, index) => (
@@ -135,18 +141,28 @@ export default function ReservationForm({
       </fieldset>
 
       <div className="reservation-summary">
-        <strong><Zap size={16} /> {charger.name}</strong>
-        <span className="muted">{charger.location} · {charger.powerKw} kW</span>
+        <strong>
+          <Zap size={16} /> {charger.name}
+        </strong>
+        <span className="muted">
+          {charger.location} · {charger.powerKw} kW
+        </span>
         <dl>
-          <dt>Starts</dt><dd>{start?.toFormat('dd LLL yyyy, HH:mm ZZZZ', { locale: 'en-GB' }) ?? '—'}</dd>
-          <dt>Ends</dt><dd>{end?.toFormat('dd LLL yyyy, HH:mm ZZZZ', { locale: 'en-GB' }) ?? '—'}</dd>
+          <dt>Starts</dt>
+          <dd>{start?.toFormat('dd LLL yyyy, HH:mm ZZZZ', { locale: 'en-GB' }) ?? '—'}</dd>
+          <dt>Ends</dt>
+          <dd>{end?.toFormat('dd LLL yyyy, HH:mm ZZZZ', { locale: 'en-GB' }) ?? '—'}</dd>
         </dl>
       </div>
 
       <p id={messageId} className="reservation-validation" role="status">
         {fields.date && fields.time ? error : null}
       </p>
-      <button type="submit" className="button button-primary" disabled={submitting || !bookings || !!error}>
+      <button
+        type="submit"
+        className="button button-primary"
+        disabled={submitting || !bookings || !!error}
+      >
         <CalendarCheck size={18} />
         {submitting ? 'Confirming…' : 'Confirm reservation'}
       </button>

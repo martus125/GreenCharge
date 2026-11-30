@@ -139,5 +139,9 @@ export async function cancelUserReservation(userId: string, reservationId: strin
     return;
   }
 
-  throw new AppError(500, ERROR_CODES.INTERNAL_SERVER_ERROR, 'An unexpected error occurred.');
+  throw new AppError(
+    409,
+    ERROR_CODES.RESERVATION_ALREADY_ENDED,
+    'The reservation has already ended.',
+  );
 }

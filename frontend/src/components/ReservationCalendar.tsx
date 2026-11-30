@@ -8,7 +8,12 @@ import { Clock } from 'lucide-react';
 
 import type { ChargerBooking } from '../types/charger.types';
 import { ENERGY_TIME_ZONE } from '../utils/date.utils';
-import { getReservationEnd, getStartOptions, londonTime, overlapsBooking } from '../utils/reservation.utils';
+import {
+  getReservationEnd,
+  getStartOptions,
+  londonTime,
+  overlapsBooking,
+} from '../utils/reservation.utils';
 
 const timeFormat = { hour: '2-digit', minute: '2-digit', hour12: false } as const;
 
@@ -59,9 +64,10 @@ export default function ReservationCalendar({
   useEffect(() => {
     if (!element.current) return;
     const host = element.current;
+    const narrow = window.matchMedia?.('(max-width: 600px)');
     const instance = new Calendar(host, {
       plugins: [timeGridPlugin, dayGridPlugin, interactionPlugin, luxonPlugin],
-      initialView: 'timeGridWeek',
+      initialView: narrow?.matches ? 'timeGridDay' : 'timeGridWeek',
       initialDate,
       timeZone: ENERGY_TIME_ZONE,
       locale: 'en-gb',
@@ -79,10 +85,12 @@ export default function ReservationCalendar({
       allDaySlot: false,
       nowIndicator: true,
       editable: false,
-      dayMaxEvents: true,
+      dayMaxEvents: narrow?.matches ? 0 : true,
+      moreLinkClick: 'timeGridDay',
+      moreLinkText: (count) => (narrow?.matches ? String(count) : `+${count} more`),
       height: 610,
       dateClick: ({ dateStr, allDay }) => selectTime(dateStr, allDay),
-      eventContent: ({ event }) => event.extendedProps.clockChanges ? event.title : true,
+      eventContent: ({ event }) => (event.extendedProps.clockChanges ? event.title : true),
       eventDidMount: ({ el, event }) => {
         el.title = event.extendedProps.description;
       },
@@ -90,11 +98,14 @@ export default function ReservationCalendar({
     instance.render();
     calendar.current = instance;
 
+    const updateMonthLimit = () => instance.setOption('dayMaxEvents', narrow?.matches ? 0 : true);
+    narrow?.addEventListener('change', updateMonthLimit);
     const resizeObserver = new ResizeObserver(() => instance.updateSize());
     resizeObserver.observe(host);
 
     return () => {
       resizeObserver.disconnect();
+      narrow?.removeEventListener('change', updateMonthLimit);
       instance.destroy();
       calendar.current = null;
     };
@@ -110,7 +121,8 @@ export default function ReservationCalendar({
         const description = `${title} · ${start.toFormat('dd LLL, HH:mm ZZZZ')} – ${end.toFormat('dd LLL, HH:mm ZZZZ')}`;
 
         // The time grid has one row per wall time, including the repeated hour.
-        const sameWallTime = start.toFormat('yyyy-MM-dd HH:mm') === end.toFormat('yyyy-MM-dd HH:mm');
+        const sameWallTime =
+          start.toFormat('yyyy-MM-dd HH:mm') === end.toFormat('yyyy-MM-dd HH:mm');
         return {
           title: clockChanges ? description : title,
           display: clockChanges ? 'block' : 'auto',
@@ -127,9 +139,15 @@ export default function ReservationCalendar({
   return (
     <>
       <div className="reservation-calendar-meta">
-        <span><Clock size={16} /> Europe/London</span>
-        <span><i className="legend-dot booking-own" /> Your reservation</span>
-        <span><i className="legend-dot booking-other" /> Booked</span>
+        <span>
+          <Clock size={16} /> Europe/London
+        </span>
+        <span>
+          <i className="legend-dot booking-own" /> Your reservation
+        </span>
+        <span>
+          <i className="legend-dot booking-other" /> Booked
+        </span>
       </div>
       <div ref={element} />
     </>

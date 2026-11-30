@@ -25,12 +25,6 @@ export const requireAuth: RequestHandler = (req, res, next) => {
     return;
   }
 
-  if (!/^[a-f0-9]{64}$/i.test(env.sessionSecret)) {
-    next(new AppError(500, ERROR_CODES.INTERNAL_SERVER_ERROR, 'An unexpected error occurred.'));
-
-    return;
-  }
-
   req.user = {
     userId: deriveUserId(validation.data.toLowerCase(), env.sessionSecret),
   };

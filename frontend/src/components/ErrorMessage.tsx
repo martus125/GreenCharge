@@ -5,10 +5,7 @@ interface ErrorMessageProps {
   onRetry?: () => void;
 }
 
-export default function ErrorMessage({
-  message,
-  onRetry,
-}: ErrorMessageProps) {
+export default function ErrorMessage({ message, onRetry }: ErrorMessageProps) {
   return (
     <div className="state-panel error-panel" role="alert">
       <AlertCircle size={30} />
@@ -18,10 +15,7 @@ export default function ErrorMessage({
       <p>{message}</p>
 
       {onRetry && (
-        <button
-          className="button button-secondary"
-          onClick={onRetry}
-        >
+        <button className="button button-secondary" onClick={onRetry}>
           <RefreshCw size={16} />
           Try again
         </button>

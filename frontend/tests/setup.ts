@@ -35,6 +35,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  window.history.replaceState(null, '', window.location.pathname);
   localStorage.clear();
   vi.useRealTimers();
   vi.restoreAllMocks();

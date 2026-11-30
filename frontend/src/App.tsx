@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
 
 import Sidebar from './components/Sidebar';
 import LoadingState from './components/LoadingState';
@@ -7,37 +7,56 @@ import SmartCharging from './pages/SmartCharging';
 
 import type { Page } from './types/navigation.types';
 
-import type {
-  ReservationDraft,
-} from './types/reservation.types';
+import type { ReservationDraft } from './types/reservation.types';
 
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Reservations = lazy(() => import('./pages/Reservations'));
 
-function App() {
-  const [activePage, setActivePage] =
-    useState<Page>('dashboard');
+function getPage(): Page {
+  switch (window.location.hash) {
+    case '#/smart-charging':
+      return 'smart-charging';
+    case '#/reservations':
+      return 'reservations';
+    case '#/my-bookings':
+      return 'my-bookings';
+    default:
+      return 'dashboard';
+  }
+}
 
-  const [reservationDraft, setReservationDraft] =
-    useState<ReservationDraft | null>(null);
+function subscribeToPage(onChange: () => void) {
+  window.addEventListener('hashchange', onChange);
+  return () => window.removeEventListener('hashchange', onChange);
+}
+
+function App() {
+  const activePage = useSyncExternalStore(subscribeToPage, getPage);
+
+  const [reservationDraft, setReservationDraft] = useState<ReservationDraft | null>(null);
+
+  useEffect(
+    () =>
+      subscribeToPage(() => {
+        if (getPage() !== 'reservations') setReservationDraft(null);
+      }),
+    [],
+  );
 
   function navigate(page: Page) {
     if (page === activePage) return;
     setReservationDraft(null);
-    setActivePage(page);
+    window.location.hash = `/${page}`;
   }
 
   function handleReserve(draft: ReservationDraft) {
     setReservationDraft(draft);
-    setActivePage('reservations');
+    window.location.hash = '/reservations';
   }
 
   return (
     <div className="app-layout">
-      <Sidebar
-        activePage={activePage}
-        onNavigate={navigate}
-      />
+      <Sidebar activePage={activePage} onNavigate={navigate} />
 
       <main className="main-content">
         {activePage === 'dashboard' && (
@@ -46,16 +65,11 @@ function App() {
           </Suspense>
         )}
 
-        {activePage === 'smart-charging' && (
-          <SmartCharging onReserve={handleReserve} />
-        )}
+        {activePage === 'smart-charging' && <SmartCharging onReserve={handleReserve} />}
 
         {activePage === 'reservations' && (
           <Suspense fallback={<LoadingState message="Loading reservations..." />}>
-            <Reservations
-              draft={reservationDraft}
-              onViewBookings={() => navigate('my-bookings')}
-            />
+            <Reservations draft={reservationDraft} onViewBookings={() => navigate('my-bookings')} />
           </Suspense>
         )}
 

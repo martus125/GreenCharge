@@ -29,7 +29,8 @@ The monorepo contains two independently installed and deployed npm projects. `fr
 
 | Method | Path | Description | Bearer required | Main status codes |
 | --- | --- | --- | --- | --- |
-| GET | `/api/health` | Check API and database connectivity | No | 200, 503 |
+| GET | `/api/health/live` | Check that the API process responds | No | 200 |
+| GET | `/api/health/ready` and `/api/health` | Check API and database connectivity | No | 200, 503 |
 | GET | `/api/v1/energy/mix` | Get three London days of generation mix and coverage | No | 200, 502, 503, 504 |
 | GET | `/api/v1/energy/best-window?hours=3` | Get the highest-scoring continuous window for the duration | No | 200, 400, 502, 503, 504 |
 | GET | `/api/v1/chargers` | List chargers, locations, and power ratings | No | 200, 500 |
@@ -37,11 +38,13 @@ The monorepo contains two independently installed and deployed npm projects. `fr
 | GET | `/api/v1/reservations` | List the current session's reservation history | Yes | 200, 401, 500 |
 | GET | `/api/v1/reservations/:reservationId` | Read one reservation owned by the current session | Yes | 200, 400, 401, 404 |
 | POST | `/api/v1/reservations` | Reserve a charger for a future time | Yes | 201, 400, 401, 404, 409, 413, 415 |
-| DELETE | `/api/v1/reservations/:reservationId` | Cancel an owned reservation | Yes | 204, 400, 401, 404 |
+| DELETE | `/api/v1/reservations/:reservationId` | Cancel an owned reservation | Yes | 204, 400, 401, 404, 409 |
 
 `/api/v1` gives clients a stable business contract. The unversioned health check lets infrastructure monitor the service independently. Plural names identify collections, nesting scopes availability to one charger, and kebab-case keeps multiword paths readable. JSON uses camelCase and SQL uses snake_case.
 
 `GET` reads, `POST` creates, and `DELETE` cancels. Creation returns `201` with a `Location` for the new resource. Cancellation returns an empty `204`, including when the owner repeats a successful cancellation. An overlap returns `409` because the request conflicts with current availability. Missing and other users' reservations both return `404` to protect resource existence.
+
+Booking starts must align with the hour or half hour. Cancelling a completed booking returns `409 RESERVATION_ALREADY_ENDED`.
 
 Business successes use a `data` envelope, with `meta.count` on lists. For example, a charger list with one result has this shape.
 
@@ -124,7 +127,7 @@ Clearing browser storage, changing browser origin, or rotating the server secret
 
 ## Local development
 
-Use Node.js **26.13.1**, npm, and PostgreSQL with permission to enable `btree_gist`. The commands below use a POSIX shell. In PowerShell use `Copy-Item` in place of `cp`.
+Use Node.js **26.x**, npm, and PostgreSQL 14 or later with permission to enable `btree_gist`. The commands below use a POSIX shell. In PowerShell use `Copy-Item` in place of `cp`.
 
 ```bash
 git clone https://github.com/martus125/GreenCharge.git
@@ -174,18 +177,22 @@ The PostgreSQL suite creates and cleans up its own records. Keep it pointed at t
 
 | Suite | Passing tests | Line coverage | Branch coverage |
 | --- | ---: | ---: | ---: |
-| Backend standard | 279 | 93.11% | 90.41% |
-| PostgreSQL integration | 12 | — | — |
-| Frontend | 23 | 88.39% | 73.23% |
-| **Total** | **314** | — | — |
+| Backend standard | 287 | 92.98% | 88.38% |
+| PostgreSQL integration | 13 | — | — |
+| Frontend | 23 | 88.21% | 72.45% |
+| **Total** | **323** | — | — |
 
 ## Deployment
 
 | Service | Configuration |
 | --- | --- |
 | Vercel | Root `frontend`, Vite preset, build `npm run build`, output `dist`. Set `VITE_API_URL=https://greencharge-backend.onrender.com/api` at build time. |
-| Render | Root `backend`, build `npm ci --include=dev && npm run build`, start `npm start`, check `/api/health`. Use the platform port, `NODE_ENV=production`, `FRONTEND_URL=https://green-charge-phi.vercel.app`, `DATABASE_URL`, and a persistent `SESSION_SECRET`. |
+| Render | Root `backend`, build `npm ci --include=dev && npm run build`, start `npm start`, check `/api/health/live`. Use the platform port, `NODE_ENV=production`, `FRONTEND_URL=https://green-charge-phi.vercel.app`, `DATABASE_URL`, and a persistent `SESSION_SECRET`. |
 | Neon | Apply the schema and seed to the application database, use `sslmode=verify-full`, and keep the separate test endpoint out of production configuration. |
+
+For an existing database, check for off-grid starts before applying [the half-hour migration](backend/database/migrations/001-reservation-start-half-hour.sql). The migration fails if existing rows violate the constraint. Review those rows before applying it.
+
+Set the Render health path to `/api/health/live` after deploying a version that serves it. Monitor `/api/health/ready` for database connectivity. Readiness shares concurrent probes and caches results briefly, keeping probes separate from the reservation connection pool.
 
 Verify the ingress path on staging before setting a nonzero `TRUST_PROXY_HOPS`. Compare resolved client addresses from separate networks through each supported ingress, and check that client-supplied forwarding headers cannot change the selected address. Production proxy settings remain unverified. [Express proxy settings](https://expressjs.com/en/guide/behind-proxies/) · [Render client IP guidance](https://render.com/articles/how-render-handles-ddos-attacks)
 

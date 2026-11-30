@@ -10,13 +10,7 @@ export const ENERGY_COLORS: Record<string, string> = {
   other: '#cbd5e1',
 };
 
-export const CLEAN_ENERGY_SOURCES = [
-  'wind',
-  'nuclear',
-  'biomass',
-  'hydro',
-  'solar',
-];
+export const CLEAN_ENERGY_SOURCES = ['wind', 'nuclear', 'biomass', 'hydro', 'solar'];
 
 export function getEnergyColor(fuel: string): string {
   return ENERGY_COLORS[fuel] ?? '#d1d5db';

@@ -3,9 +3,7 @@ import { useEffect, useState } from 'react';
 import { reservationError } from '../utils/reservation.utils';
 
 type QueryResult<T> =
-  | { status: 'loading' }
-  | { status: 'ready'; data: T }
-  | { status: 'error'; message: string };
+  { status: 'loading' } | { status: 'ready'; data: T } | { status: 'error'; message: string };
 
 export function useReservationQuery<T>(
   load: (signal: AbortSignal) => Promise<T>,

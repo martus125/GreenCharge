@@ -7,7 +7,11 @@ import { ERROR_CODES } from '../types/error.types.js';
 
 const router = Router();
 
-router.get('/', async (_req, res) => {
+router.get('/live', (_req, res) => {
+  res.status(200).json({ status: 'ok', service: 'GreenCharge API' });
+});
+
+router.get(['/', '/ready'], async (_req, res) => {
   try {
     await checkDatabaseConnection();
   } catch {

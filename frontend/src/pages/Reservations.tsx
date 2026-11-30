@@ -41,7 +41,9 @@ function ReservationWorkspace({
 }: ReservationsProps & { chargers: Charger[]; initialCharger: Charger }) {
   const [charger, setCharger] = useState(initialCharger);
   const [fields, setFields] = useState<ReservationFields>(() =>
-    draft ? fieldsFromStart(draft.startTime, draft.durationHours) : { date: '', time: '', durationHours: 1 },
+    draft
+      ? fieldsFromStart(draft.startTime, draft.durationHours)
+      : { date: '', time: '', durationHours: 1 },
   );
   const [submitting, setSubmitting] = useState(false);
   const pending = useRef(false);
@@ -74,7 +76,10 @@ function ReservationWorkspace({
       refresh();
     } catch (err: unknown) {
       setError(reservationError(err, 'Unable to create the reservation. Please try again.'));
-      if (err instanceof ApiError && (err.statusCode === 409 || err.code === 'RESERVATION_CONFLICT')) {
+      if (
+        err instanceof ApiError &&
+        (err.statusCode === 409 || err.code === 'RESERVATION_CONFLICT')
+      ) {
         refresh();
       }
     } finally {
@@ -104,7 +109,9 @@ function ReservationWorkspace({
               <Zap size={18} />
               <span>
                 <strong>{option.name}</strong>
-                <small>{option.location} · {option.powerKw} kW</small>
+                <small>
+                  {option.location} · {option.powerKw} kW
+                </small>
               </span>
             </button>
           ))}
@@ -115,7 +122,8 @@ function ReservationWorkspace({
         <div className="info-strip reservation-success">
           <span role="status">
             <CheckCircle2 size={18} />
-            Reservation confirmed for {success.chargerName} on {formatDateTime(success.startTime)} (London).
+            Reservation confirmed for {success.chargerName} on {formatDateTime(success.startTime)}{' '}
+            (London).
           </span>
           <button type="button" className="button button-secondary" onClick={onViewBookings}>
             My Bookings <ArrowRight size={16} />
@@ -126,12 +134,13 @@ function ReservationWorkspace({
       <div className="reservation-layout">
         <section className="card reservation-calendar">
           <h2>Charger calendar</h2>
-          <p className="muted">Select a free time or enter a start time in the form.</p>
-          {result.status === 'loading' && <LoadingState message="Loading charger reservations..." />}
+          {result.status === 'loading' && (
+            <LoadingState message="Loading charger reservations..." />
+          )}
           {result.status === 'error' && <ErrorMessage message={result.message} onRetry={refresh} />}
           <ReservationCalendar
             bookings={bookings}
-            initialDate={draft ? londonTime(draft.startTime).toISODate() ?? undefined : undefined}
+            initialDate={draft ? (londonTime(draft.startTime).toISODate() ?? undefined) : undefined}
             durationHours={fields.durationHours}
             onSelect={(startTime, chooseOccurrence) => {
               if (pending.current) return;
@@ -170,16 +179,17 @@ export default function Reservations({ draft, onViewBookings }: ReservationsProp
       </header>
       {result.status === 'loading' && <LoadingState message="Loading chargers..." />}
       {result.status === 'error' && <ErrorMessage message={result.message} onRetry={refresh} />}
-      {result.status === 'ready' && (
-        firstCharger ? (
+      {result.status === 'ready' &&
+        (firstCharger ? (
           <ReservationWorkspace
             chargers={result.data}
             initialCharger={firstCharger}
             draft={draft}
             onViewBookings={onViewBookings}
           />
-        ) : <p className="card">No chargers are currently available.</p>
-      )}
+        ) : (
+          <p className="card">No chargers are currently available.</p>
+        ))}
     </div>
   );
 }

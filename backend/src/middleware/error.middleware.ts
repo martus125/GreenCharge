@@ -2,6 +2,7 @@ import type { ErrorRequestHandler } from 'express';
 
 import { AppError } from '../utils/app-error.js';
 import { ERROR_CODES } from '../types/error.types.js';
+import { logUnexpectedError } from '../utils/log-error.js';
 
 import type { ErrorResponse } from '../types/error.types.js';
 
@@ -73,7 +74,7 @@ export const errorMiddleware: ErrorRequestHandler = (error: unknown, _req, res, 
     return;
   }
 
-  console.error('Unexpected application error.');
+  logUnexpectedError('Unexpected application error.', error);
 
   res.status(500).json({
     error: {

@@ -25,6 +25,10 @@ CREATE TABLE IF NOT EXISTS reservations (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     cancelled_at TIMESTAMPTZ,
 
+    CONSTRAINT reservation_start_half_hour CHECK (
+        date_bin(INTERVAL '30 minutes', start_time, TIMESTAMPTZ '2000-01-01 00:00:00+00') = start_time
+    ),
+
     CONSTRAINT valid_reservation_duration CHECK (
         end_time - start_time >= INTERVAL '1 hour'
         AND end_time - start_time <= INTERVAL '6 hours'
