@@ -1,10 +1,13 @@
 import { useEffect, useEffectEvent, useRef } from 'react';
 import { Calendar } from '@fullcalendar/core';
+import enGbLocale from '@fullcalendar/core/locales/en-gb';
+import plLocale from '@fullcalendar/core/locales/pl';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import luxonPlugin from '@fullcalendar/luxon3';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import { Clock } from 'lucide-react';
+import { useLanguage } from '../i18n/language';
 
 import type { ChargerBooking } from '../types/charger.types';
 import { ENERGY_TIME_ZONE } from '../utils/date.utils';
@@ -30,6 +33,7 @@ export default function ReservationCalendar({
   durationHours,
   onSelect,
 }: ReservationCalendarProps) {
+  const { t, language, locale } = useLanguage();
   const element = useRef<HTMLDivElement>(null);
   const calendar = useRef<Calendar | null>(null);
 
@@ -70,7 +74,7 @@ export default function ReservationCalendar({
       initialView: narrow?.matches ? 'timeGridDay' : 'timeGridWeek',
       initialDate,
       timeZone: ENERGY_TIME_ZONE,
-      locale: 'en-gb',
+      locale: enGbLocale,
       firstDay: 1,
       headerToolbar: {
         start: 'prev,next today',
@@ -87,7 +91,6 @@ export default function ReservationCalendar({
       editable: false,
       dayMaxEvents: narrow?.matches ? 0 : true,
       moreLinkClick: 'timeGridDay',
-      moreLinkText: (count) => (narrow?.matches ? String(count) : `+${count} more`),
       height: 610,
       dateClick: ({ dateStr, allDay }) => selectTime(dateStr, allDay),
       eventContent: ({ event }) => (event.extendedProps.clockChanges ? event.title : true),
@@ -112,13 +115,31 @@ export default function ReservationCalendar({
   }, [initialDate]);
 
   useEffect(() => {
+    const instance = calendar.current;
+    instance?.batchRendering(() => {
+      instance.setOption('locale', language === 'pl' ? plLocale : enGbLocale);
+      instance.setOption('buttonText', {
+        today: t('Today'),
+        week: t('Week'),
+        day: t('Day'),
+        month: t('Month'),
+      });
+      instance.setOption('moreLinkText', (count: number) =>
+        window.matchMedia?.('(max-width: 600px)').matches
+          ? String(count)
+          : t('+{count} more', { count }),
+      );
+    });
+  }, [initialDate, language, t]);
+
+  useEffect(() => {
     const source = calendar.current?.addEventSource(
       (bookings ?? []).map((booking) => {
-        const title = booking.isOwnReservation ? 'Your reservation' : 'Booked';
+        const title = t(booking.isOwnReservation ? 'Your reservation' : 'Booked');
         const start = londonTime(booking.startTime);
         const end = londonTime(booking.endTime);
         const clockChanges = start.offset !== end.offset;
-        const description = `${title} · ${start.toFormat('dd LLL, HH:mm ZZZZ')} – ${end.toFormat('dd LLL, HH:mm ZZZZ')}`;
+        const description = `${title} · ${start.toFormat('dd LLL, HH:mm ZZZZ', { locale })} – ${end.toFormat('dd LLL, HH:mm ZZZZ', { locale })}`;
 
         // The time grid has one row per wall time, including the repeated hour.
         const sameWallTime =
@@ -134,7 +155,7 @@ export default function ReservationCalendar({
       }),
     );
     return () => source?.remove();
-  }, [bookings, initialDate]);
+  }, [bookings, initialDate, locale, t]);
 
   return (
     <>
@@ -143,10 +164,10 @@ export default function ReservationCalendar({
           <Clock size={16} /> Europe/London
         </span>
         <span>
-          <i className="legend-dot booking-own" /> Your reservation
+          <i className="legend-dot booking-own" /> {t('Your reservation')}
         </span>
         <span>
-          <i className="legend-dot booking-other" /> Booked
+          <i className="legend-dot booking-other" /> {t('Booked')}
         </span>
       </div>
       <div ref={element} />

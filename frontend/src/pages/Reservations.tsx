@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/language';
 import { useCallback, useRef, useState } from 'react';
 import { ArrowRight, CheckCircle2, Zap } from 'lucide-react';
 
@@ -39,6 +40,7 @@ function ReservationWorkspace({
   onViewBookings,
   initialCharger,
 }: ReservationsProps & { chargers: Charger[]; initialCharger: Charger }) {
+  const { t, locale } = useLanguage();
   const [charger, setCharger] = useState(initialCharger);
   const [fields, setFields] = useState<ReservationFields>(() =>
     draft
@@ -91,8 +93,8 @@ function ReservationWorkspace({
   return (
     <>
       <section className="card charger-picker">
-        <h2>Choose a charger</h2>
-        <div className="charger-options" role="group" aria-label="Chargers">
+        <h2>{t('Choose a charger')}</h2>
+        <div className="charger-options" role="group" aria-label={t('Chargers')}>
           {chargers.map((option) => (
             <button
               type="button"
@@ -122,18 +124,21 @@ function ReservationWorkspace({
         <div className="info-strip reservation-success">
           <span role="status">
             <CheckCircle2 size={18} />
-            Reservation confirmed for {success.chargerName} on {formatDateTime(success.startTime)}{' '}
-            (London).
+            {t('Reservation confirmed for {charger} on {date} (London).', {
+              charger: success.chargerName,
+              date: formatDateTime(success.startTime, false, locale),
+            })}
           </span>
           <button type="button" className="button button-secondary" onClick={onViewBookings}>
-            My Bookings <ArrowRight size={16} />
+            {t('My Bookings')}
+            <ArrowRight size={16} />
           </button>
         </div>
       )}
 
       <div className="reservation-layout">
         <section className="card reservation-calendar">
-          <h2>Charger calendar</h2>
+          <h2>{t('Charger calendar')}</h2>
           {result.status === 'loading' && (
             <LoadingState message="Loading charger reservations..." />
           )}
@@ -166,6 +171,7 @@ function ReservationWorkspace({
 }
 
 export default function Reservations({ draft, onViewBookings }: ReservationsProps) {
+  const { t } = useLanguage();
   const { result, refresh } = useReservationQuery(getChargers);
   const firstCharger = result.status === 'ready' ? result.data[0] : undefined;
 
@@ -173,8 +179,8 @@ export default function Reservations({ draft, onViewBookings }: ReservationsProp
     <div className="page">
       <header className="page-header">
         <div>
-          <h1>Reservations</h1>
-          <p>Choose a charger and book a time to charge your electric vehicle.</p>
+          <h1>{t('Reservations')}</h1>
+          <p>{t('Choose a charger and book a time to charge your electric vehicle.')}</p>
         </div>
       </header>
       {result.status === 'loading' && <LoadingState message="Loading chargers..." />}
@@ -188,7 +194,7 @@ export default function Reservations({ draft, onViewBookings }: ReservationsProp
             onViewBookings={onViewBookings}
           />
         ) : (
-          <p className="card">No chargers are currently available.</p>
+          <p className="card">{t('No chargers are currently available.')}</p>
         ))}
     </div>
   );

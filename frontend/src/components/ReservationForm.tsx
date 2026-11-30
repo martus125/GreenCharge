@@ -1,3 +1,4 @@
+import { hourUnit, useLanguage } from '../i18n/language';
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { CalendarCheck, Zap } from 'lucide-react';
 import { DateTime } from 'luxon';
@@ -36,6 +37,7 @@ export default function ReservationForm({
   onChange,
   onConfirm,
 }: ReservationFormProps) {
+  const { t, locale, language } = useLanguage();
   const messageId = useId();
   const [now, setNow] = useState(() => Date.now());
 
@@ -50,15 +52,15 @@ export default function ReservationForm({
   const end = durationValid && start ? getReservationEnd(start, fields.durationHours) : undefined;
 
   function validate(at: number) {
-    if (!fields.date || !fields.time) return 'Choose a start date and time.';
-    if (!/:(00|30)$/.test(fields.time)) return 'Choose a start time on the hour or half hour.';
+    if (!fields.date || !fields.time) return t('Choose a start date and time.');
+    if (!/:(00|30)$/.test(fields.time)) return t('Choose a start time on the hour or half hour.');
     if (!options.length)
-      return 'This local time does not exist in Europe/London. Choose another time.';
-    if (!start) return 'This local time occurs twice. Choose which occurrence to reserve.';
-    if (start.toMillis() <= at) return 'Choose a start time in the future.';
-    if (!end) return 'Choose a duration between 1 and 6 whole hours.';
+      return t('This local time does not exist in Europe/London. Choose another time.');
+    if (!start) return t('This local time occurs twice. Choose which occurrence to reserve.');
+    if (start.toMillis() <= at) return t('Choose a start time in the future.');
+    if (!end) return t('Choose a duration between 1 and 6 whole hours.');
     if (bookings && overlapsBooking(bookings, start.toMillis(), end.toMillis())) {
-      return 'This time overlaps an existing reservation. Choose another charger or time.';
+      return t('This time overlaps an existing reservation. Choose another charger or time.');
     }
     return null;
   }
@@ -77,10 +79,10 @@ export default function ReservationForm({
 
   return (
     <form className="card reservation-form" aria-describedby={messageId} onSubmit={submit}>
-      <h2>Book a charging session</h2>
+      <h2>{t('Book a charging session')}</h2>
       <fieldset disabled={submitting}>
         <label>
-          Start date
+          {t('Start date')}
           <input
             type="date"
             required
@@ -92,7 +94,7 @@ export default function ReservationForm({
           />
         </label>
         <label>
-          Start time (London)
+          {t('Start time (London)')}
           <input
             type="time"
             step={1800}
@@ -105,7 +107,7 @@ export default function ReservationForm({
         </label>
         {options.length > 1 && (
           <label>
-            Clock change occurrence
+            {t('Clock change occurrence')}
             <select
               required
               value={fields.offset ?? ''}
@@ -116,24 +118,24 @@ export default function ReservationForm({
                 })
               }
             >
-              <option value="">Choose an occurrence</option>
+              <option value="">{t('Choose an occurrence')}</option>
               {options.map((option, index) => (
                 <option key={option.offset} value={option.offset}>
-                  {index === 0 ? 'First' : 'Second'} ({option.toFormat("'UTC'ZZ")})
+                  {index === 0 ? t('First') : t('Second')} ({option.toFormat("'UTC'ZZ")})
                 </option>
               ))}
             </select>
           </label>
         )}
         <label>
-          Duration
+          {t('Duration')}
           <select
             value={fields.durationHours}
             onChange={(event) => onChange({ ...fields, durationHours: Number(event.target.value) })}
           >
             {RESERVATION_DURATIONS.map((duration) => (
               <option value={duration} key={duration}>
-                {duration} {duration === 1 ? 'hour' : 'hours'}
+                {duration} {hourUnit(language, duration)}
               </option>
             ))}
           </select>
@@ -148,10 +150,10 @@ export default function ReservationForm({
           {charger.location} · {charger.powerKw} kW
         </span>
         <dl>
-          <dt>Starts</dt>
-          <dd>{start?.toFormat('dd LLL yyyy, HH:mm ZZZZ', { locale: 'en-GB' }) ?? '—'}</dd>
-          <dt>Ends</dt>
-          <dd>{end?.toFormat('dd LLL yyyy, HH:mm ZZZZ', { locale: 'en-GB' }) ?? '—'}</dd>
+          <dt>{t('Starts')}</dt>
+          <dd>{start?.toFormat('dd LLL yyyy, HH:mm ZZZZ', { locale }) ?? '—'}</dd>
+          <dt>{t('Ends')}</dt>
+          <dd>{end?.toFormat('dd LLL yyyy, HH:mm ZZZZ', { locale }) ?? '—'}</dd>
         </dl>
       </div>
 
@@ -164,7 +166,7 @@ export default function ReservationForm({
         disabled={submitting || !bookings || !!error}
       >
         <CalendarCheck size={18} />
-        {submitting ? 'Confirming…' : 'Confirm reservation'}
+        {submitting ? t('Confirming…') : t('Confirm reservation')}
       </button>
     </form>
   );

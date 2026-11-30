@@ -1,3 +1,4 @@
+import { localizeError, useLanguage } from '../i18n/language';
 import { useEffect, useId, useRef } from 'react';
 import { CircleAlert } from 'lucide-react';
 
@@ -21,6 +22,7 @@ export default function CancelBookingDialog({
   onDismiss,
   onConfirm,
 }: CancelBookingDialogProps) {
+  const { t, locale, language } = useLanguage();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const keepRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
@@ -47,19 +49,21 @@ export default function CancelBookingDialog({
     >
       <div className="booking-dialog-content" aria-busy={pending}>
         <CircleAlert className="booking-warning" size={24} aria-hidden="true" />
-        <h2 id={titleId}>Cancel reservation?</h2>
+        <h2 id={titleId}>{t('Cancel reservation?')}</h2>
         <p id={descriptionId}>
-          Release your booking at <strong>{booking.chargerName}</strong> from{' '}
-          {formatDateTime(booking.startTime, true)} to {formatDateTime(booking.endTime, true)}{' '}
-          (London).
+          {t('Release your booking at {charger} from {start} to {end} (London).', {
+            charger: booking.chargerName,
+            start: formatDateTime(booking.startTime, true, locale),
+            end: formatDateTime(booking.endTime, true, locale),
+          })}
         </p>
         {error && (
           <p className="booking-warning" role="alert">
-            {error}
+            {localizeError(language, error)}
           </p>
         )}
         {!canConfirm && !pending && !error && (
-          <p role="status">This reservation has ended and can no longer be cancelled.</p>
+          <p role="status">{t('This reservation has ended and can no longer be cancelled.')}</p>
         )}
         <div className="booking-dialog-actions">
           <button
@@ -71,7 +75,7 @@ export default function CancelBookingDialog({
               if (!pending) onDismiss();
             }}
           >
-            Keep reservation
+            {t('Keep reservation')}
           </button>
           <button
             type="button"
@@ -79,7 +83,7 @@ export default function CancelBookingDialog({
             disabled={pending || !canConfirm}
             onClick={onConfirm}
           >
-            {pending ? 'Cancelling…' : 'Confirm cancellation'}
+            {pending ? t('Cancelling…') : t('Confirm cancellation')}
           </button>
         </div>
       </div>

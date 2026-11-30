@@ -1,3 +1,4 @@
+import { formatNumber, useLanguage } from '../i18n/language';
 import { useEffect, useState } from 'react';
 
 import { ArrowRight, Clock, Leaf, RefreshCw, Zap } from 'lucide-react';
@@ -18,6 +19,7 @@ interface DashboardProps {
 const DAY_LABELS = ['Today', 'Tomorrow', 'Day after tomorrow'];
 
 export default function Dashboard({ onPlanCharging }: DashboardProps) {
+  const { t, locale, language } = useLanguage();
   const [data, setData] = useState<EnergyMixResponse | null>(null);
 
   const [loading, setLoading] = useState(true);
@@ -61,23 +63,23 @@ export default function Dashboard({ onPlanCharging }: DashboardProps) {
     <div className="page">
       <header className="page-header">
         <div>
-          <span className="eyebrow">ENERGY INSIGHTS</span>
+          <span className="eyebrow">{t('ENERGY INSIGHTS')}</span>
 
-          <h1>Energy overview</h1>
+          <h1>{t('Energy overview')}</h1>
 
-          <p>Discover the UK energy mix and find a cleaner way to charge your vehicle.</p>
+          <p>{t('Discover the UK energy mix and find a cleaner way to charge your vehicle.')}</p>
         </div>
 
         <button className="button button-secondary" onClick={refresh} disabled={loading}>
           <RefreshCw size={17} />
-          Refresh data
+          {t('Refresh data')}
         </button>
       </header>
 
       <div className="info-strip">
         <span>
           <Leaf size={17} />
-          UK electricity generation
+          {t('UK electricity generation')}
         </span>
 
         <span>
@@ -99,20 +101,30 @@ export default function Dashboard({ onPlanCharging }: DashboardProps) {
           <section className="info-strip energy-summary">
             <Leaf size={22} aria-hidden="true" />
             <div>
-              <h2>Greenest day with complete data</h2>
+              <h2>{t('Greenest day with complete data')}</h2>
               {greenest?.cleanEnergyPercentage != null ? (
                 <p>
                   <strong>
-                    {formatDate(greenest.date)} · {greenest.cleanEnergyPercentage.toFixed(2)}% clean
-                    energy.
+                    {formatDate(greenest.date, locale)} ·{' '}
+                    {t('{share}% clean energy.', {
+                      share: formatNumber(language, greenest.cleanEnergyPercentage, 2),
+                    })}
                   </strong>{' '}
-                  It has the highest average share of clean sources among days with complete data.
+                  {t(
+                    'It has the highest average share of clean sources among days with complete data.',
+                  )}
                 </p>
               ) : (
-                <p>A greenest day cannot be identified until at least one day has complete data.</p>
+                <p>
+                  {t(
+                    'A greenest day cannot be identified until at least one day has complete data.',
+                  )}
+                </p>
               )}
               {hasPartialData && (
-                <p>Some days have missing intervals and cannot be included in the comparison.</p>
+                <p>
+                  {t('Some days have missing intervals and cannot be included in the comparison.')}
+                </p>
               )}
             </div>
           </section>
@@ -121,7 +133,7 @@ export default function Dashboard({ onPlanCharging }: DashboardProps) {
               <EnergyCard
                 key={day.date}
                 day={day}
-                label={DAY_LABELS[index] ?? day.date}
+                label={t(DAY_LABELS[index] ?? day.date)}
                 isGreenest={day.date === data.greenestDay}
               />
             ))}
@@ -141,15 +153,19 @@ export default function Dashboard({ onPlanCharging }: DashboardProps) {
         </div>
 
         <div className="banner-content">
-          <span className="eyebrow">SMART CHARGING</span>
+          <span className="eyebrow">{t('SMART CHARGING')}</span>
 
-          <h2>Make every charge count.</h2>
+          <h2>{t('Make every charge count.')}</h2>
 
-          <p>Find the time when your vehicle can charge using the highest share of clean energy.</p>
+          <p>
+            {t(
+              'Find the time when your vehicle can charge using the highest share of clean energy.',
+            )}
+          </p>
         </div>
 
         <button className="button button-primary" onClick={onPlanCharging}>
-          Plan a charge
+          {t('Plan a charge')}
           <ArrowRight size={18} />
         </button>
       </section>

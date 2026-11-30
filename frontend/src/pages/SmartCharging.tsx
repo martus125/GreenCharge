@@ -1,3 +1,4 @@
+import { formatNumber, hourUnit, useLanguage } from '../i18n/language';
 import { useEffect, useRef, useState } from 'react';
 
 import { ArrowRight, CalendarDays, Clock, Info, Leaf, Zap } from 'lucide-react';
@@ -18,6 +19,7 @@ interface SmartChargingProps {
 }
 
 export default function SmartCharging({ onReserve }: SmartChargingProps) {
+  const { t, locale, language } = useLanguage();
   const [hours, setHours] = useState(3);
 
   const [result, setResult] = useState<ChargingWindowResponse | null>(null);
@@ -70,12 +72,14 @@ export default function SmartCharging({ onReserve }: SmartChargingProps) {
     <div className="page">
       <header className="page-header">
         <div>
-          <span className="eyebrow">SMART CHARGING</span>
+          <span className="eyebrow">{t('SMART CHARGING')}</span>
 
-          <h1>Find your greenest charging time</h1>
+          <h1>{t('Find your greenest charging time')}</h1>
 
           <p>
-            Plan your next charge around the cleanest available electricity generation forecast.
+            {t(
+              'Plan your next charge around the cleanest available electricity generation forecast.',
+            )}
           </p>
         </div>
       </header>
@@ -83,7 +87,7 @@ export default function SmartCharging({ onReserve }: SmartChargingProps) {
       <div className="info-strip">
         <span>
           <CalendarDays size={17} />
-          Tomorrow and the day after tomorrow
+          {t('Tomorrow and the day after tomorrow')}
         </span>
 
         <span>
@@ -93,11 +97,11 @@ export default function SmartCharging({ onReserve }: SmartChargingProps) {
       </div>
 
       <section className="card charging-settings">
-        <h2>Charging duration</h2>
+        <h2>{t('Charging duration')}</h2>
 
-        <p className="muted">Select how long you need to charge your electric vehicle.</p>
+        <p className="muted">{t('Select how long you need to charge your electric vehicle.')}</p>
 
-        <div className="duration-options" role="group" aria-label="Charging duration">
+        <div className="duration-options" role="group" aria-label={t('Charging duration')}>
           {[1, 2, 3, 4, 5, 6].map((duration) => (
             <button
               key={duration}
@@ -106,7 +110,7 @@ export default function SmartCharging({ onReserve }: SmartChargingProps) {
               disabled={loading}
               onClick={() => selectDuration(duration)}
             >
-              <strong>{duration}</strong> <span>{duration === 1 ? 'hour' : 'hours'}</span>
+              <strong>{duration}</strong> <span>{hourUnit(language, duration)}</span>
             </button>
           ))}
         </div>
@@ -118,7 +122,7 @@ export default function SmartCharging({ onReserve }: SmartChargingProps) {
         >
           <Zap size={18} />
 
-          {loading ? 'Finding the best time...' : 'Find best charging time'}
+          {loading ? t('Finding the best time...') : t('Find best charging time')}
         </button>
       </section>
 
@@ -131,31 +135,31 @@ export default function SmartCharging({ onReserve }: SmartChargingProps) {
           <div className="recommendation-heading">
             <Leaf size={24} />
 
-            <span className="eyebrow">RECOMMENDED CHARGING WINDOW</span>
+            <span className="eyebrow">{t('RECOMMENDED CHARGING WINDOW')}</span>
           </div>
 
           <div className="recommendation-grid">
             <div className="recommendation-score">
-              <strong>{result.window.cleanEnergyPercentage.toFixed(1)}%</strong>
+              <strong>{formatNumber(language, result.window.cleanEnergyPercentage, 1)}%</strong>
 
-              <span>Average clean energy</span>
+              <span>{t('Average clean energy')}</span>
             </div>
 
             <div className="recommendation-details">
               <div>
-                <span>Start time</span>
+                <span>{t('Start time')}</span>
 
-                <strong>{formatDateTime(result.window.startTime)}</strong>
+                <strong>{formatDateTime(result.window.startTime, false, locale)}</strong>
               </div>
 
               <div>
-                <span>End time</span>
+                <span>{t('End time')}</span>
 
-                <strong>{formatDateTime(result.window.endTime)}</strong>
+                <strong>{formatDateTime(result.window.endTime, false, locale)}</strong>
               </div>
 
               <div>
-                <span>Charging duration</span>
+                <span>{t('Charging duration')}</span>
 
                 <strong>{result.window.durationHours}h</strong>
               </div>
@@ -163,8 +167,9 @@ export default function SmartCharging({ onReserve }: SmartChargingProps) {
           </div>
 
           <p className="recommendation-reason">
-            This continuous slot had the highest average share of clean energy among available
-            windows of the selected duration. When scores are equal, the earlier slot is selected.
+            {t(
+              'This continuous slot had the highest average share of clean energy among available windows of the selected duration. When scores are equal, the earlier slot is selected.',
+            )}
           </p>
 
           {!result.forecastCoverage.isComplete && (
@@ -172,18 +177,19 @@ export default function SmartCharging({ onReserve }: SmartChargingProps) {
               <Info size={18} />
 
               <p>
-                The forecast is incomplete. This is the best continuous charging window within the
-                currently available data.
+                {t(
+                  'The forecast is incomplete. This is the best continuous charging window within the currently available data.',
+                )}
               </p>
             </div>
           )}
 
           <div className="recommendation-footer">
             <span className="muted">
-              Forecast coverage: {result.forecastCoverage.intervalCount}
-              {' / '}
-              {result.forecastCoverage.expectedIntervalCount}
-              {' intervals'}
+              {t('Forecast coverage: {count} / {total} intervals', {
+                count: result.forecastCoverage.intervalCount,
+                total: result.forecastCoverage.expectedIntervalCount,
+              })}
             </span>
 
             <button
@@ -195,7 +201,7 @@ export default function SmartCharging({ onReserve }: SmartChargingProps) {
                 })
               }
             >
-              Reserve this time
+              {t('Reserve this time')}
               <ArrowRight size={18} />
             </button>
           </div>

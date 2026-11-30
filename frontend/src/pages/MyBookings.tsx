@@ -1,3 +1,4 @@
+import { hourUnit, useLanguage } from '../i18n/language';
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
@@ -35,6 +36,7 @@ interface MyBookingsProps {
 }
 
 export default function MyBookings({ onBrowseReservations }: MyBookingsProps) {
+  const { t, locale, language } = useLanguage();
   const { result, refresh } = useReservationQuery(getReservations, bookingError);
   const [filter, setFilter] = useState<BookingFilter>('all');
   const [now, setNow] = useState(() => Date.now());
@@ -86,7 +88,7 @@ export default function MyBookings({ onBrowseReservations }: MyBookingsProps) {
     try {
       await cancelReservation(selected.id);
       setSelected(null);
-      setSuccess(`Reservation at ${selected.chargerName} cancelled.`);
+      setSuccess(selected.chargerName);
       refresh();
     } catch (error: unknown) {
       if (error instanceof ApiError && error.code === 'RESERVATION_ALREADY_ENDED') {
@@ -104,8 +106,8 @@ export default function MyBookings({ onBrowseReservations }: MyBookingsProps) {
     <div className="page">
       <header className="page-header">
         <div>
-          <h1>My Bookings</h1>
-          <p>View your charging sessions and manage your reservations.</p>
+          <h1>{t('My Bookings')}</h1>
+          <p>{t('View your charging sessions and manage your reservations.')}</p>
         </div>
         <button
           ref={refreshRef}
@@ -120,13 +122,14 @@ export default function MyBookings({ onBrowseReservations }: MyBookingsProps) {
           }}
         >
           <RefreshCw size={16} />
-          Refresh bookings
+          {t('Refresh bookings')}
         </button>
       </header>
 
       {success && (
         <p ref={successRef} className="info-strip booking-success" tabIndex={-1} role="status">
-          <CheckCircle2 size={18} /> {success}
+          <CheckCircle2 size={18} />{' '}
+          {t('Reservation at {charger} cancelled.', { charger: success })}
         </p>
       )}
       {result.status === 'loading' && <LoadingState message="Loading your reservations..." />}
@@ -134,17 +137,17 @@ export default function MyBookings({ onBrowseReservations }: MyBookingsProps) {
 
       {result.status === 'ready' && (
         <>
-          <dl className="booking-summary" aria-label="Reservation counts">
+          <dl className="booking-summary" aria-label={t('Reservation counts')}>
             {statuses.map((status) => (
               <div className="card booking-count" key={status}>
-                <dt>{BOOKING_STATUSES[status]}</dt>
+                <dt>{t(BOOKING_STATUSES[status])}</dt>
                 <dd>{counts[status]}</dd>
               </div>
             ))}
           </dl>
 
           <div className="booking-toolbar">
-            <div className="booking-filters" role="group" aria-label="Filter reservations">
+            <div className="booking-filters" role="group" aria-label={t('Filter reservations')}>
               {filters.map((option) => (
                 <button
                   type="button"
@@ -153,7 +156,7 @@ export default function MyBookings({ onBrowseReservations }: MyBookingsProps) {
                   aria-pressed={filter === option}
                   onClick={() => setFilter(option)}
                 >
-                  {option === 'all' ? 'All' : BOOKING_STATUSES[option]}
+                  {option === 'all' ? t('All') : t(BOOKING_STATUSES[option])}
                 </button>
               ))}
             </div>
@@ -166,23 +169,26 @@ export default function MyBookings({ onBrowseReservations }: MyBookingsProps) {
             <section className="state-panel booking-empty">
               <CalendarDays size={30} />
               <h2>
-                {bookings.length ? 'No reservations match this filter' : 'No reservations yet'}
+                {bookings.length
+                  ? t('No reservations match this filter')
+                  : t('No reservations yet')}
               </h2>
               <p>
                 {bookings.length
-                  ? 'Choose a different filter or book another session.'
-                  : 'Choose a charger and schedule your first session.'}
+                  ? t('Choose a different filter or book another session.')
+                  : t('Choose a charger and schedule your first session.')}
               </p>
               <button
                 type="button"
                 className="button button-primary"
                 onClick={onBrowseReservations}
               >
-                Browse reservations <ArrowRight size={16} />
+                {t('Browse reservations')}
+                <ArrowRight size={16} />
               </button>
             </section>
           ) : (
-            <ul className="booking-list" aria-label="Your reservations">
+            <ul className="booking-list" aria-label={t('Your reservations')}>
               {visibleBookings.map(({ booking, status }) => (
                 <li className="card booking-item" key={booking.id}>
                   <div className="booking-item-details">
@@ -195,31 +201,31 @@ export default function MyBookings({ onBrowseReservations }: MyBookingsProps) {
                   </div>
                   <dl className="booking-times">
                     <div>
-                      <dt>Starts</dt>
+                      <dt>{t('Starts')}</dt>
                       <dd>
                         <time dateTime={booking.startTime}>
-                          {formatDateTime(booking.startTime, true)}
+                          {formatDateTime(booking.startTime, true, locale)}
                         </time>
                       </dd>
                     </div>
                     <div>
-                      <dt>Ends</dt>
+                      <dt>{t('Ends')}</dt>
                       <dd>
                         <time dateTime={booking.endTime}>
-                          {formatDateTime(booking.endTime, true)}
+                          {formatDateTime(booking.endTime, true, locale)}
                         </time>
                       </dd>
                     </div>
                     <div>
-                      <dt>Duration</dt>
+                      <dt>{t('Duration')}</dt>
                       <dd>
-                        {booking.durationHours} {booking.durationHours === 1 ? 'hour' : 'hours'}
+                        {booking.durationHours} {hourUnit(language, booking.durationHours)}
                       </dd>
                     </div>
                   </dl>
                   <div className="booking-item-actions">
                     <span className="booking-status" data-status={status}>
-                      {BOOKING_STATUSES[status]}
+                      {t(BOOKING_STATUSES[status])}
                     </span>
                     {canCancelBooking(status) && (
                       <button
@@ -233,7 +239,7 @@ export default function MyBookings({ onBrowseReservations }: MyBookingsProps) {
                           setSelected(booking);
                         }}
                       >
-                        Cancel reservation
+                        {t('Cancel reservation')}
                       </button>
                     )}
                   </div>

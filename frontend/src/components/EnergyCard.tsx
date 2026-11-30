@@ -1,3 +1,4 @@
+import { formatNumber, useLanguage } from '../i18n/language';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 
 import { Award, Info } from 'lucide-react';
@@ -15,6 +16,7 @@ interface EnergyCardProps {
 }
 
 export default function EnergyCard({ day, label, isGreenest }: EnergyCardProps) {
+  const { t, language, locale } = useLanguage();
   const sources = [...day.sources].sort((a, b) => b.perc - a.perc);
 
   return (
@@ -22,13 +24,13 @@ export default function EnergyCard({ day, label, isGreenest }: EnergyCardProps) 
       <div className="energy-card-header">
         <div>
           <h3>{label}</h3>
-          <p className="muted">{formatDate(day.date)}</p>
+          <p className="muted">{formatDate(day.date, locale)}</p>
         </div>
 
         {isGreenest && (
           <span className="green-badge">
             <Award size={14} />
-            Greenest
+            {t('Greenest')}
           </span>
         )}
       </div>
@@ -36,7 +38,7 @@ export default function EnergyCard({ day, label, isGreenest }: EnergyCardProps) 
       {day.cleanEnergyPercentage === null ? (
         <div className="empty-chart">
           <Info size={26} />
-          <p>No forecast available yet.</p>
+          <p>{t('No forecast available yet.')}</p>
         </div>
       ) : (
         <>
@@ -44,9 +46,12 @@ export default function EnergyCard({ day, label, isGreenest }: EnergyCardProps) 
             <ResponsiveContainer width="100%" height={220}>
               <PieChart>
                 <Pie
-                  data={sources}
+                  data={sources.map((source) => ({
+                    ...source,
+                    label: t(formatFuelName(source.fuel)),
+                  }))}
                   dataKey="perc"
-                  nameKey="fuel"
+                  nameKey="label"
                   innerRadius={67}
                   outerRadius={92}
                   paddingAngle={2}
@@ -61,13 +66,16 @@ export default function EnergyCard({ day, label, isGreenest }: EnergyCardProps) 
                   contentStyle={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
                   itemStyle={{ color: 'var(--text)' }}
                   labelStyle={{ color: 'var(--text)' }}
+                  formatter={(value) =>
+                    typeof value === 'number' ? `${formatNumber(language, value, 1)}%` : value
+                  }
                 />
               </PieChart>
             </ResponsiveContainer>
 
             <div className="chart-center">
-              <strong>{day.cleanEnergyPercentage.toFixed(2)}%</strong>
-              <span>Clean energy</span>
+              <strong>{formatNumber(language, day.cleanEnergyPercentage, 2)}%</strong>
+              <span>{t('Clean energy')}</span>
             </div>
           </div>
 
@@ -81,13 +89,13 @@ export default function EnergyCard({ day, label, isGreenest }: EnergyCardProps) 
                   }}
                 />
 
-                <span className="fuel-name">{formatFuelName(source.fuel)}</span>
+                <span className="fuel-name">{t(formatFuelName(source.fuel))}</span>
 
                 {CLEAN_ENERGY_SOURCES.includes(source.fuel) && (
-                  <span className="clean-label">Clean</span>
+                  <span className="clean-label">{t('Clean')}</span>
                 )}
 
-                <strong>{source.perc.toFixed(1)}%</strong>
+                <strong>{formatNumber(language, source.perc, 1)}%</strong>
               </div>
             ))}
           </div>
@@ -96,14 +104,14 @@ export default function EnergyCard({ day, label, isGreenest }: EnergyCardProps) 
 
       <div className="forecast-coverage">
         <div className="coverage-heading">
-          <span>Data coverage</span>
-          <strong>{day.coveragePercentage}%</strong>
+          <span>{t('Data coverage')}</span>
+          <strong>{formatNumber(language, day.coveragePercentage)}%</strong>
         </div>
 
         <div
           className="progress-track"
           role="progressbar"
-          aria-label="Data coverage"
+          aria-label={t('Data coverage')}
           aria-valuenow={day.coveragePercentage}
           aria-valuemin={0}
           aria-valuemax={100}
@@ -116,13 +124,16 @@ export default function EnergyCard({ day, label, isGreenest }: EnergyCardProps) 
         </div>
 
         <span className="muted">
-          {day.intervalCount} of {day.expectedIntervalCount} intervals
+          {t('{count} of {total} intervals', {
+            count: day.intervalCount,
+            total: day.expectedIntervalCount,
+          })}
         </span>
 
         {!day.isComplete && (
           <p className="forecast-warning">
             <Info size={14} />
-            {day.intervalCount ? 'Partial data available' : 'No data available'}
+            {day.intervalCount ? t('Partial data available') : t('No data available')}
           </p>
         )}
       </div>
