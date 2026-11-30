@@ -5,9 +5,11 @@
 GreenCharge helps EV drivers in Great Britain find a cleaner time to charge and book a charger.
 
 - **Dashboard** shows the average share of each energy source for today, tomorrow, and the day after tomorrow. It highlights the cleanest day with complete data and flags gaps in the forecast.
-- **Smart Charging** finds the cleanest continuous 1–6 hour window across tomorrow and the day after. It shows the start, end, and average clean energy share.
+- **Smart Charging** finds the cleanest continuous 1–6 hour window across tomorrow and the day after. Expand **Hourly energy forecast** below the result to see the half-hour forecast and the highlighted recommendation. Gaps show where data is missing.
 - **Reservations** shows booked slots in a calendar. Pick any charger and available future start on the hour or half hour for 1–6 whole hours. You can use the recommended time or choose your own. The form explains conflicts.
-- **My Bookings** lists your reservations and lets you cancel an upcoming or ongoing booking.
+- **My Bookings** lists your reservations and lets you cancel an upcoming or ongoing booking. **Add to calendar** downloads an `.ics` file for an upcoming booking. Imported events stay in your calendar until you remove them.
+
+The layout adapts to phones, tablets, and desktops. Use the controls next to the logo to switch between English and Polish or between light and dark themes. The browser remembers both choices. Tab URLs support direct links and browser navigation.
 
 ## Architecture
 
@@ -28,7 +30,7 @@ The monorepo has two separate apps, each with its own npm scripts. The React and
 | GET | `/api/health/live` | Check that the API process responds | No | 200 |
 | GET | `/api/health/ready` and `/api/health` | Check API and database connectivity | No | 200, 503 |
 | GET | `/api/v1/energy/mix` | Get three London days of generation mix and coverage | No | 200, 502, 503, 504 |
-| GET | `/api/v1/energy/best-window?hours=3` | Get the highest-scoring continuous window for the duration | No | 200, 400, 502, 503, 504 |
+| GET | `/api/v1/energy/best-window?hours=3` | Get the recommended window, coverage, and half-hour clean energy shares | No | 200, 400, 502, 503, 504 |
 | GET | `/api/v1/chargers` | List chargers, locations, and power ratings | No | 200, 500 |
 | GET | `/api/v1/chargers/:chargerId/reservations` | Get active, unexpired time blocks with an `isOwnReservation` flag | Yes | 200, 400, 401, 404 |
 | GET | `/api/v1/reservations` | List the current session's reservation history | Yes | 200, 401, 500 |
@@ -47,6 +49,8 @@ The [NESO Carbon Intensity API](https://api.carbonintensity.org.uk/) provides ha
 Clean sources are biomass, nuclear, hydro, wind, and solar under the task's definition. Daily averages use available intervals. London day boundaries account for clock changes, and UTC timestamps preserve elapsed time through midnight and DST.
 
 A session of `h` hours needs `k = 2h` consecutive intervals. Sliding Window adds the new share, drops the oldest, and resets at forecast gaps. Ties favor the earlier window before rounding. If no window fits, the API returns `503`.
+
+The recommendation response includes the forecast points used by the chart, so opening it requires no extra API request.
 
 For two hours with shares **50%, 60%, 70%, 80%, 90%** from 22:30, the first window averages 65%. Dropping 50 and adding 90 gives 75%, so **23:00–01:00** wins. For `n` input intervals and `m` retained ones, normalization costs O(n + m log m). Computing shares is linear in the retained fuel entries. The scan takes O(m) instead of O(mk), with O(1) extra working space over the prepared scores.
 
@@ -106,14 +110,14 @@ Open [localhost:5173](http://localhost:5173). If the port changes, update `FRONT
 
 ## Tests
 
-Booking tests come first because overlapping reservations leave two drivers expecting the same charger, and ownership bugs expose someone else's bookings. Energy tests check gaps and clock changes so the app recommends a real, continuous slot. Frontend tests check that users understand conflicts and can recover. PostgreSQL tests concurrent writes, Vitest and Supertest cover calculations and the API, and React Testing Library covers user flows with mocked responses.
+Booking tests come first because overlapping reservations leave two drivers expecting the same charger, and ownership bugs can expose someone else's bookings. Energy tests cover gaps and clock changes. Frontend tests use mocked API responses to cover conflict recovery, saved language and theme preferences, calendar export, and the forecast chart. Separate PostgreSQL tests exercise concurrent writes.
 
 | Suite | Passed | Lines | Branches |
 | --- | ---: | ---: | ---: |
-| Backend | 287 | 92.98% | 88.38% |
-| PostgreSQL | 13 | — | — |
-| Frontend | 23 | 88.21% | 72.45% |
-| **Total** | **323** | — | — |
+| Backend | 287 | 93.00% | 88.38% |
+| PostgreSQL (last isolated run) | 13 | — | — |
+| Frontend | 29 | 88.88% | 75.39% |
+| **Total** | **329** | — | — |
 
 Run `npm --prefix backend run test:coverage` and `npm --prefix frontend run test:coverage`. Run `npm --prefix backend run test:database` separately with `TEST_DATABASE_URL` pointing to a seeded `greencharge_test` on an isolated endpoint. Those tests are outside standard coverage.
 
