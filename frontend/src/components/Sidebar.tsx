@@ -1,10 +1,12 @@
-import { LayoutDashboard, Zap, CalendarDays, ClipboardList, Leaf } from 'lucide-react';
+import { LayoutDashboard, Zap, CalendarDays, ClipboardList, Leaf, Moon, Sun } from 'lucide-react';
 
 import type { Page } from '../types/navigation.types';
 
 interface SidebarProps {
   activePage: Page;
   onNavigate: (page: Page) => void;
+  darkMode: boolean;
+  onToggleTheme: () => void;
 }
 
 const navigation = [
@@ -30,7 +32,7 @@ const navigation = [
   },
 ] as const;
 
-export default function Sidebar({ activePage, onNavigate }: SidebarProps) {
+export default function Sidebar({ activePage, onNavigate, darkMode, onToggleTheme }: SidebarProps) {
   return (
     <aside className="sidebar">
       <div className="brand">
@@ -42,6 +44,16 @@ export default function Sidebar({ activePage, onNavigate }: SidebarProps) {
           <strong>GreenCharge</strong>
           <span>EV charging planner</span>
         </div>
+        <button
+          type="button"
+          className="theme-toggle"
+          aria-label="Dark mode"
+          aria-pressed={darkMode}
+          title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+          onClick={onToggleTheme}
+        >
+          {darkMode ? <Sun size={18} /> : <Moon size={18} />}
+        </button>
       </div>
 
       <div className="navigation-label">WORKSPACE</div>

@@ -1,18 +1,51 @@
 :root {
   font-family: Inter, 'Segoe UI', Arial, sans-serif;
-  color: #193b2d;
-  background: #f4f7f5;
+  color: var(--text);
+  background: var(--background);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 
-  --primary: #236b47;
-  --primary-dark: #174e34;
-  --sidebar: #12392d;
-  --background: #f4f7f5;
-  --surface: #ffffff;
-  --text: #193b2d;
-  --muted: #586b61;
-  --border: #e0e8e2;
+  color-scheme: light dark;
+  --primary: light-dark(#236b47, #28754e);
+  --primary-dark: light-dark(#174e34, #1e5b3d);
+  --sidebar: light-dark(#12392d, #10271f);
+  --background: light-dark(#f4f7f5, #101914);
+  --surface: light-dark(#ffffff, #19261e);
+  --text: light-dark(#193b2d, #e7f2ea);
+  --muted: light-dark(#586b61, #adc4b6);
+  --border: light-dark(#e0e8e2, #3b5245);
+  --accent: light-dark(#236b47, #8ed7ac);
+  --accent-strong: light-dark(#174e34, #abe7c1);
+  --accent-border: light-dark(#b9d8c1, #466956);
+  --hover: light-dark(#e2eee5, #30483b);
+  --tint: light-dark(#eaf2ec, #263a2e);
+  --panel: light-dark(#e0efe4, #22362a);
+  --panel-strong: light-dark(#cfe6d5, #304a39);
+  --control-surface: light-dark(#f5f8f5, #202f26);
+  --success-surface: light-dark(#e1f3e5, #263e30);
+  --highlight-border: light-dark(#8abd9f, #659c7b);
+  --shadow: light-dark(#193b2d05, #00000025);
+  --track: light-dark(#e9efeb, #324438);
+  --progress: light-dark(#529d70, #76c79a);
+  --warning: light-dark(#87651e, #ffd48b);
+  --warning-surface: light-dark(#fff4d9, #443419);
+  --danger: light-dark(#9b352d, #ffb1a7);
+  --danger-surface: light-dark(#f6eae8, #482c29);
+  --neutral-text: light-dark(#394b5b, #cfdae2);
+  --neutral-surface: light-dark(#edf1f4, #2e3c44);
+  --info-text: light-dark(#1f526c, #a9d9f1);
+  --info-surface: light-dark(#e3f1f8, #233e4b);
+  --backdrop: light-dark(#10271db3, #050a07c9);
+  --booking-other: light-dark(#596979, #596b80);
+  --calendar-today: light-dark(#edf6ef, #263c2e);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 * {
@@ -55,7 +88,7 @@ p {
 }
 
 a {
-  color: var(--primary);
+  color: var(--accent);
 }
 
 .app-layout {
@@ -94,6 +127,24 @@ a {
   background: #bef264;
   color: #173b2d;
   flex-shrink: 0;
+}
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  height: 36px;
+  margin-left: auto;
+  padding: 0;
+  border: 1px solid #638575;
+  border-radius: 8px;
+  background: transparent;
+  color: #e8f5eb;
+}
+
+.theme-toggle:hover,
+.theme-toggle[aria-pressed='true'] {
+  background: #2b5846;
 }
 
 .brand strong {
@@ -199,7 +250,7 @@ a {
 }
 
 .eyebrow {
-  color: #426f55;
+  color: var(--accent-strong);
   font-weight: 700;
   font-size: 11px;
   letter-spacing: 1.5px;
@@ -245,12 +296,12 @@ a {
 
 .button-secondary {
   color: var(--text);
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--border);
 }
 
 .button-secondary:hover:not(:disabled) {
-  background: #eaf1ec;
+  background: var(--hover);
 }
 
 /* Information strip */
@@ -264,7 +315,7 @@ a {
   margin-bottom: 26px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: #eaf2ec;
+  background: var(--tint);
   font-size: 12px;
 }
 
@@ -285,7 +336,7 @@ a {
   border: 1px solid var(--border);
   border-radius: 15px;
   padding: 23px;
-  box-shadow: 0 3px 12px #193b2d05;
+  box-shadow: 0 3px 12px var(--shadow);
 }
 
 .energy-grid {
@@ -303,7 +354,7 @@ a {
 
 .energy-summary svg {
   flex-shrink: 0;
-  color: var(--primary);
+  color: var(--accent);
 }
 
 .energy-summary h2 {
@@ -323,7 +374,7 @@ a {
 }
 
 .greenest-card {
-  border-color: #8abd9f;
+  border-color: var(--highlight-border);
 }
 
 .energy-card-header {
@@ -351,8 +402,8 @@ a {
   font-size: 10px;
   font-weight: 600;
   white-space: nowrap;
-  color: #217149;
-  background: #e1f3e5;
+  color: var(--accent);
+  background: var(--success-surface);
   padding: 6px 9px;
   border-radius: 20px;
 }
@@ -408,12 +459,12 @@ a {
 }
 
 .fuel-name {
-  color: #53685d;
+  color: var(--muted);
 }
 
 .clean-label {
-  background: #edf5ee;
-  color: #366c4d;
+  background: var(--tint);
+  color: var(--accent-strong);
   font-size: 9px;
   padding: 3px 5px;
   border-radius: 4px;
@@ -441,7 +492,7 @@ a {
 
 .progress-track {
   height: 6px;
-  background: #e9efeb;
+  background: var(--track);
   border-radius: 20px;
   overflow: hidden;
   margin-bottom: 8px;
@@ -449,7 +500,7 @@ a {
 
 .progress-track > div {
   height: 100%;
-  background: #529d70;
+  background: var(--progress);
   border-radius: 20px;
 }
 
@@ -458,7 +509,7 @@ a {
   align-items: center;
   gap: 6px;
   font-size: 11px;
-  color: #87651e;
+  color: var(--warning);
   margin-top: 9px;
 }
 
@@ -487,8 +538,8 @@ a {
   align-items: center;
   gap: 23px;
   padding: 27px;
-  border: 1px solid #c9dfce;
-  background: #e0efe4;
+  border: 1px solid var(--accent-border);
+  background: var(--panel);
   border-radius: 14px;
   margin-top: 24px;
 }
@@ -500,8 +551,8 @@ a {
   display: grid;
   place-items: center;
   border-radius: 15px;
-  color: #236b47;
-  background: #c9e5d2;
+  color: var(--accent);
+  background: var(--panel-strong);
 }
 
 .banner-content {
@@ -515,7 +566,7 @@ a {
 }
 
 .banner-content p {
-  color: #557663;
+  color: var(--muted);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -525,7 +576,7 @@ a {
 .state-panel {
   min-height: 230px;
   border: 1px solid var(--border);
-  background: #fff;
+  background: var(--surface);
   border-radius: 14px;
   padding: 35px;
   display: flex;
@@ -534,7 +585,7 @@ a {
   justify-content: center;
   gap: 14px;
   text-align: center;
-  color: var(--primary);
+  color: var(--accent);
 }
 
 .state-panel p {
@@ -544,7 +595,7 @@ a {
 }
 
 .error-panel {
-  color: #b54747;
+  color: var(--danger);
 }
 
 .spinner {
@@ -682,7 +733,7 @@ a {
   padding: 24px 10px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: #f5f8f5;
+  background: var(--control-surface);
   color: var(--text);
   transition: background 150ms;
 }
@@ -696,7 +747,7 @@ a {
 }
 
 .duration-option:hover:not(:disabled) {
-  background: #e2eee5;
+  background: var(--hover);
 }
 
 .duration-option.selected,
@@ -712,8 +763,8 @@ a {
 }
 
 .recommendation-card {
-  background: #e0efe4;
-  border: 1px solid #b9d8c1;
+  background: var(--panel);
+  border: 1px solid var(--accent-border);
   border-radius: 15px;
   padding: 28px;
   margin: 24px 0;
@@ -723,7 +774,7 @@ a {
   display: flex;
   align-items: center;
   gap: 12px;
-  color: var(--primary);
+  color: var(--accent);
   margin-bottom: 25px;
 }
 
@@ -740,18 +791,18 @@ a {
   align-items: center;
   justify-content: center;
   padding: 30px 10px;
-  background: #cfe6d5;
+  background: var(--panel-strong);
   border-radius: 12px;
 }
 
 .recommendation-score strong {
   font-size: clamp(36px, 5vw, 65px);
   letter-spacing: -2px;
-  color: var(--primary-dark);
+  color: var(--accent-strong);
 }
 
 .recommendation-score span {
-  color: #405f4c;
+  color: var(--muted);
   font-size: 13px;
   margin-top: 8px;
 }
@@ -770,7 +821,7 @@ a {
 
 .recommendation-details span {
   font-size: 12px;
-  color: #405f4c;
+  color: var(--muted);
 }
 
 .recommendation-details strong {
@@ -781,8 +832,8 @@ a {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  background: #fff4d9;
-  color: #87651e;
+  background: var(--warning-surface);
+  color: var(--warning);
   padding: 15px;
   border-radius: 8px;
   margin-top: 24px;
@@ -800,7 +851,7 @@ a {
   align-items: center;
   flex-wrap: wrap;
   gap: 15px;
-  border-top: 1px solid #b9d8c1;
+  border-top: 1px solid var(--accent-border);
   margin-top: 25px;
   padding-top: 22px;
 }
@@ -851,7 +902,7 @@ a {
 
 .charger-option svg {
   flex-shrink: 0;
-  color: var(--primary);
+  color: var(--accent);
 }
 
 .charger-option strong,
@@ -867,7 +918,7 @@ a {
 .charger-option:hover,
 .charger-option[aria-pressed='true'] {
   border-color: var(--primary);
-  background: #eaf2ec;
+  background: var(--tint);
 }
 
 .reservation-layout {
@@ -903,7 +954,7 @@ a {
 }
 
 .reservation-calendar .booking-other {
-  --booking-color: #596979;
+  --booking-color: var(--booking-other);
 }
 
 .reservation-calendar .legend-dot {
@@ -912,13 +963,16 @@ a {
 
 .reservation-calendar .fc {
   --fc-border-color: var(--border);
+  --fc-page-bg-color: var(--surface);
+  --fc-neutral-bg-color: var(--tint);
+  --fc-neutral-text-color: var(--muted);
   --fc-button-bg-color: var(--primary);
   --fc-button-border-color: var(--primary);
   --fc-button-hover-bg-color: var(--primary-dark);
   --fc-button-hover-border-color: var(--primary-dark);
   --fc-button-active-bg-color: var(--primary-dark);
   --fc-button-active-border-color: var(--primary-dark);
-  --fc-today-bg-color: #edf6ef;
+  --fc-today-bg-color: var(--calendar-today);
   --fc-now-indicator-color: var(--primary);
   font-size: 13px;
 }
@@ -995,7 +1049,7 @@ a {
 }
 
 .reservation-validation {
-  color: #9b352d;
+  color: var(--danger);
   font-size: 14px;
 }
 
@@ -1031,7 +1085,7 @@ a {
   .reservation-calendar .fc-daygrid-more-link {
     padding: 2px 5px;
     border-radius: 6px;
-    background: #eaf2ec;
+    background: var(--tint);
     font-weight: 700;
   }
 
@@ -1084,9 +1138,9 @@ a {
 }
 
 .booking-filter[aria-pressed='true'] {
-  background: #eaf2ec;
+  background: var(--tint);
   border-color: var(--primary);
-  color: var(--primary-dark);
+  color: var(--accent-strong);
 }
 
 .booking-list {
@@ -1114,7 +1168,7 @@ a {
 
 .booking-item-details svg {
   flex-shrink: 0;
-  color: var(--primary);
+  color: var(--accent);
 }
 
 .booking-item-details h2 {
@@ -1148,25 +1202,25 @@ a {
 .booking-status {
   padding: 4px 9px;
   border-radius: 999px;
-  background: #edf1f4;
-  color: #394b5b;
+  background: var(--neutral-surface);
+  color: var(--neutral-text);
   font-size: 12px;
   font-weight: 700;
 }
 
 .booking-status[data-status='upcoming'] {
-  background: #eaf2ec;
-  color: var(--primary-dark);
+  background: var(--tint);
+  color: var(--accent-strong);
 }
 
 .booking-status[data-status='in-progress'] {
-  background: #e3f1f8;
-  color: #1f526c;
+  background: var(--info-surface);
+  color: var(--info-text);
 }
 
 .booking-status[data-status='cancelled'] {
-  background: #f6eae8;
-  color: #8a342d;
+  background: var(--danger-surface);
+  color: var(--danger);
 }
 
 .booking-empty h2 {
@@ -1184,7 +1238,7 @@ a {
 }
 
 .booking-dialog::backdrop {
-  background: #10271db3;
+  background: var(--backdrop);
 }
 
 .booking-dialog-content {
@@ -1205,7 +1259,7 @@ a {
 }
 
 .booking-warning {
-  color: #8a342d;
+  color: var(--danger);
 }
 
 .button-danger {

@@ -57,7 +57,11 @@ export default function EnergyCard({ day, label, isGreenest }: EnergyCardProps) 
                   ))}
                 </Pie>
 
-                <Tooltip />
+                <Tooltip
+                  contentStyle={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
+                  itemStyle={{ color: 'var(--text)' }}
+                  labelStyle={{ color: 'var(--text)' }}
+                />
               </PieChart>
             </ResponsiveContainer>
 

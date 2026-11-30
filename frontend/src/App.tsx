@@ -4,6 +4,7 @@ import Sidebar from './components/Sidebar';
 import LoadingState from './components/LoadingState';
 import MyBookings from './pages/MyBookings';
 import SmartCharging from './pages/SmartCharging';
+import { useTheme } from './hooks/useTheme';
 
 import type { Page } from './types/navigation.types';
 
@@ -32,6 +33,7 @@ function subscribeToPage(onChange: () => void) {
 
 function App() {
   const activePage = useSyncExternalStore(subscribeToPage, getPage);
+  const { theme, toggleTheme } = useTheme();
 
   const [reservationDraft, setReservationDraft] = useState<ReservationDraft | null>(null);
 
@@ -56,7 +58,12 @@ function App() {
 
   return (
     <div className="app-layout">
-      <Sidebar activePage={activePage} onNavigate={navigate} />
+      <Sidebar
+        activePage={activePage}
+        onNavigate={navigate}
+        darkMode={theme === 'dark'}
+        onToggleTheme={toggleTheme}
+      />
 
       <main className="main-content">
         {activePage === 'dashboard' && (
